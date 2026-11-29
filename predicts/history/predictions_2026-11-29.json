@@ -1,0 +1,30 @@
+[
+    {
+        "Torneio": "Davis Cup",
+        "Jogador 1": "Flavio Cobolli",
+        "Jogador 2": "Carlos Alcaraz",
+        "Vencedor Previsto": "Carlos Alcaraz",
+        "Confiança (%)": 90.7,
+        "ELO Diff": -399.9,
+        "H2H": "0-2 (0% para Flavio Cobolli)",
+        "Odd 1": 10.0,
+        "Odd 2": 1.04,
+        "Superfície": "Hard",
+        "Valor Aposta": 0,
+        "ROI Esperado (%)": 0
+    },
+    {
+        "Torneio": "Davis Cup",
+        "Jogador 1": "Lorenzo Musetti",
+        "Jogador 2": "Rafael Jodar",
+        "Vencedor Previsto": "Rafael Jodar",
+        "Confiança (%)": 61.9,
+        "ELO Diff": -6.2,
+        "H2H": "0-1 (0% para Lorenzo Musetti)",
+        "Odd 1": 2.13,
+        "Odd 2": 1.69,
+        "Superfície": "Hard",
+        "Valor Aposta": 0.017,
+        "ROI Esperado (%)": 4.7
+    }
+]
