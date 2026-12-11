@@ -1,0 +1,58 @@
+[
+    {
+        "Torneio": "Next Gen ATP Finals",
+        "Jogador 1": "Martin Landaluce",
+        "Jogador 2": "Federico Cina",
+        "Vencedor Previsto": "Martin Landaluce",
+        "Confiança (%)": 65.2,
+        "ELO Diff": 142.2,
+        "H2H": "Igual (sem confrontos anteriores)",
+        "Odd 1": 1.39,
+        "Odd 2": 2.89,
+        "Superfície": "Hard",
+        "Valor Aposta": 0,
+        "ROI Esperado (%)": 0
+    },
+    {
+        "Torneio": "Next Gen ATP Finals",
+        "Jogador 1": "Moise Kouame",
+        "Jogador 2": "Rei Sakamoto",
+        "Vencedor Previsto": "Rei Sakamoto",
+        "Confiança (%)": 61.2,
+        "ELO Diff": -162.6,
+        "H2H": "Igual (sem confrontos anteriores)",
+        "Odd 1": 2.08,
+        "Odd 2": 1.72,
+        "Superfície": "Hard",
+        "Valor Aposta": 0.018,
+        "ROI Esperado (%)": 5.3
+    },
+    {
+        "Torneio": "Next Gen ATP Finals",
+        "Jogador 1": "Darwin Blanch",
+        "Jogador 2": "Joel Schwaerzler",
+        "Vencedor Previsto": "Darwin Blanch",
+        "Confiança (%)": 59.1,
+        "ELO Diff": -16.4,
+        "H2H": "Igual (sem confrontos anteriores)",
+        "Odd 1": 1.57,
+        "Odd 2": 2.38,
+        "Superfície": "Hard",
+        "Valor Aposta": 0,
+        "ROI Esperado (%)": 0
+    },
+    {
+        "Torneio": "Next Gen ATP Finals",
+        "Jogador 1": "Jan Kumstat",
+        "Jogador 2": "Pierluigi Basile",
+        "Vencedor Previsto": "Jan Kumstat",
+        "Confiança (%)": 52.8,
+        "ELO Diff": 70.6,
+        "H2H": "Igual (sem confrontos anteriores)",
+        "Odd 1": 1.16,
+        "Odd 2": 4.94,
+        "Superfície": "Hard",
+        "Valor Aposta": 0,
+        "ROI Esperado (%)": 0
+    }
+]
