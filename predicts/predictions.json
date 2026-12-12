@@ -1,1 +1,30 @@
-[]
+[
+    {
+        "Torneio": "Next Gen ATP Finals",
+        "Jogador 1": "Jan Kumstat",
+        "Jogador 2": "Darwin Blanch",
+        "Vencedor Previsto": "Darwin Blanch",
+        "Confiança (%)": 75.6,
+        "ELO Diff": -125.4,
+        "H2H": "Igual (sem confrontos anteriores)",
+        "Odd 1": 1.31,
+        "Odd 2": 3.34,
+        "Superfície": "Hard",
+        "Valor Aposta": 0.05,
+        "ROI Esperado (%)": 152.7
+    },
+    {
+        "Torneio": "Next Gen ATP Finals",
+        "Jogador 1": "Martin Landaluce",
+        "Jogador 2": "Rei Sakamoto",
+        "Vencedor Previsto": "Martin Landaluce",
+        "Confiança (%)": 53.6,
+        "ELO Diff": -22.0,
+        "H2H": "Igual (sem confrontos anteriores)",
+        "Odd 1": 1.45,
+        "Odd 2": 2.7,
+        "Superfície": "Hard",
+        "Valor Aposta": 0,
+        "ROI Esperado (%)": 0
+    }
+]
