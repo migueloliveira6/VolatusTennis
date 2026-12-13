@@ -7,9 +7,9 @@
   },
   {
     "confidence_range": "70-79%",
-    "total_predictions": 500,
-    "correct": 342,
-    "accuracy": 68.4
+    "total_predictions": 501,
+    "correct": 343,
+    "accuracy": 68.46
   },
   {
     "confidence_range": "60-69%",
@@ -19,8 +19,8 @@
   },
   {
     "confidence_range": "50-59%",
-    "total_predictions": 680,
-    "correct": 367,
-    "accuracy": 53.97
+    "total_predictions": 681,
+    "correct": 368,
+    "accuracy": 54.04
   }
 ]
