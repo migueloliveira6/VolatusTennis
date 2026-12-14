@@ -1,1 +1,16 @@
-[]
+[
+    {
+        "Torneio":"World TeamTennis",
+        "Jogador 1":"Denis Shapovalov",
+        "Jogador 2":"Tommy Paul",
+        "Vencedor Previsto":"Tommy Paul",
+        "Confiança (%)":68.6,
+        "ELO Diff":-173.6,
+        "H2H":"2-2 (50% para Denis Shapovalov)",
+        "Odd 1":2.2,
+        "Odd 2":1.6,
+        "Superfície":"Hard",
+        "Valor Aposta":0.041,
+        "ROI Esperado (%)":9.7
+    }
+]
