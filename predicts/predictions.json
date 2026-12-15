@@ -1,16 +1,16 @@
 [
     {
         "Torneio":"World TeamTennis",
-        "Jogador 1":"Denis Shapovalov",
+        "Jogador 1":"Frances Tiafoe",
         "Jogador 2":"Tommy Paul",
         "Vencedor Previsto":"Tommy Paul",
-        "Confiança (%)":68.6,
-        "ELO Diff":-173.6,
-        "H2H":"2-2 (50% para Denis Shapovalov)",
-        "Odd 1":2.2,
-        "Odd 2":1.6,
+        "Confiança (%)":62.5,
+        "ELO Diff":-60.3,
+        "H2H":"2-4 (33% para Frances Tiafoe)",
+        "Odd 1":1.94,
+        "Odd 2":1.78,
         "Superfície":"Hard",
-        "Valor Aposta":0.041,
-        "ROI Esperado (%)":9.7
+        "Valor Aposta":0.036,
+        "ROI Esperado (%)":11.3
     }
 ]
