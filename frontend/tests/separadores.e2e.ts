@@ -1,6 +1,6 @@
 import { expect, test } from './ajudas';
 
-const ativo = '[role=tab][aria-selected=true]';
+const ativo = '[id^=tabbtn-][aria-selected=true]';
 
 test('setas, Home e End mudam de separador, foco e hash', async ({ page, servidor }) => {
     await page.goto(servidor.url);
@@ -17,7 +17,7 @@ test('setas, Home e End mudam de separador, foco e hash', async ({ page, servido
         await expect(page.locator(`#tab-${hash.slice(1)}`)).toBeVisible();
         await expect(page.locator('[role=tabpanel]:visible')).toHaveCount(1);
     }
-    await expect(page.locator('[role=tab][tabindex="0"]')).toHaveCount(1);
+    await expect(page.locator('[id^=tabbtn-][tabindex="0"]')).toHaveCount(1);
 });
 
 test('abre o separador do endereço e segue as mudanças do hash', async ({ page, servidor }) => {

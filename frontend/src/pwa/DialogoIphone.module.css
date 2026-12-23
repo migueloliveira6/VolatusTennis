@@ -1,0 +1,5 @@
+.dialogo { max-width: min(420px, calc(100% - var(--espaco-32))); margin: auto; padding: var(--espaco-24); border: 1px solid var(--cor-linha); border-radius: var(--canto-painel); background: var(--cor-elevado); color: var(--cor-texto); }
+.dialogo::backdrop { background: var(--cor-veu); }
+.dialogo h2 { font-family: var(--letra-titulo); font-size: var(--tamanho-seccao); font-weight: 700; line-height: 1.1; }
+.dialogo ol { display: grid; gap: var(--espaco-12); margin: var(--espaco-16) 0; padding-left: var(--espaco-24); list-style: decimal; }
+.dialogo p { margin-bottom: var(--espaco-24); font-size: var(--tamanho-apoio); color: var(--cor-secundario); }

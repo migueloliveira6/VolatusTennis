@@ -36,6 +36,25 @@
     <meta name="apple-mobile-web-app-title" content="VolatusTennis">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
+    <!-- Abertura: logótipo parado enquanto carrega; depois encolhe e "explode", a revelar a página -->
+    <style>
+        #abertura { position: fixed; inset: 0; z-index: 99; display: grid; place-items: center; overflow: hidden; background-color: var(--cor-fundo); }
+        #abertura span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        #abertura.a-sair { pointer-events: none; animation: abertura-fundo .6s ease-in forwards; }
+        #abertura.a-sair img { animation: abertura-logo .6s forwards; }
+        @keyframes abertura-logo {
+            0% { transform: scale(1); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+            45% { transform: scale(.8); opacity: 1; animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+            85% { opacity: 1; }
+            100% { transform: scale(24); opacity: 0; }
+        }
+        @keyframes abertura-fundo {
+            0%, 50% { background-color: var(--cor-fundo); }
+            100% { background-color: transparent; visibility: hidden; }
+        }
+    </style>
+    <noscript><style>#abertura { display: none; }</style></noscript>
+
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -49,6 +68,7 @@
 </head>
 <body>
     <noscript>Para ver as previsões, ative o JavaScript no seu browser.</noscript>
+    <div id="abertura" role="status"><img src="/img/logo-mark.webp" width="104" height="104" alt=""><span>A abrir o VolatusTennis…</span></div>
     <div id="raiz"></div>
     <script type="module" src="/src/main.tsx"></script>
 </body>

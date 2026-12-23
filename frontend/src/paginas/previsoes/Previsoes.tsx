@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Botao, LigacaoBotao } from '../../componentes/Botao';
 import { EstadoPainel } from '../../componentes/EstadoPainel';
 import { BarraFiltros, Escolha, Filtro, Filtros } from '../../componentes/Filtro';
@@ -9,6 +9,7 @@ import { Vazio } from '../../componentes/Vazio';
 import type { PrevisaoJson, StatusJson } from '../../dados/tipos';
 import { useRecurso } from '../../dados/useRecurso';
 import { TELEGRAM } from '../../ligacoes';
+import { conteudoVisivel } from '../../pwa/abertura';
 import { hojeIso } from '../../regras/formato';
 import {
     cabecalhoDoDia, destaque, filtrar, grupos, kpisPrevisoes, lerJogos, mensagemSemJogos, TODOS, torneios,
@@ -27,6 +28,9 @@ const nJogos = (n: number) => `${n} ${n === 1 ? 'jogo' : 'jogos'}`;
 export function Previsoes() {
     const previsoes = useRecurso<PrevisaoJson[]>('predicts/predictions.json');
     const status = useRecurso<StatusJson>('predicts/status.json');
+
+    const pronto = previsoes.estado === 'erro' || (previsoes.estado === 'pronto' && status.estado !== 'a-carregar');
+    useEffect(() => { if (pronto) conteudoVisivel(); }, [pronto]);
 
     if (previsoes.estado === 'erro') {
         return (

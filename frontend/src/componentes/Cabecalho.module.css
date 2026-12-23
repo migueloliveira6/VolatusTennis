@@ -13,6 +13,7 @@
 @media (max-width: 860px) {
     .dentro { gap: var(--espaco-12); min-height: 56px; padding: 0 var(--espaco-16); }
     .marca { margin-right: auto; }
+    .apertadas .texto { display: none; }
     /* barra inferior: o cabeçalho não pode ter filtros nem transformações, ou passa a prendê-la */
     .separadores {
         position: fixed;

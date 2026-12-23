@@ -22,6 +22,8 @@ export const cor = {
     faixa: 'rgb(232 152 94 / .34)',
     /** Área por baixo de uma linha de gráfico. */
     area: 'rgb(232 152 94 / .14)',
+    /** Por trás de um diálogo. */
+    veu: 'rgb(8 7 2 / .72)',
     /** Pontos do mapa de jogadores, e os que ficam para trás quando há um escolhido. */
     ponto: 'rgb(232 152 94 / .38)',
     pontoEsbatido: 'rgb(191 178 148 / .28)',

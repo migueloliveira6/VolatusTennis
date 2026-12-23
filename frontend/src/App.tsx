@@ -5,6 +5,8 @@ import { EstadoPainel } from './componentes/EstadoPainel';
 import { Fronteira } from './componentes/Fronteira';
 import { Rodape } from './componentes/Rodape';
 import { Previsoes } from './paginas/previsoes/Previsoes';
+import { conteudoVisivel } from './pwa/abertura';
+import { Avisos } from './pwa/Avisos';
 import { SEPARADORES, separadorDoHash, type Separador } from './separadores';
 
 // As Previsões vêm com a página; o resto só quando é preciso
@@ -38,6 +40,10 @@ export function App() {
     };
 
     useEffect(() => {
+        // as Previsões avisam quando têm os dados; os outros separadores mostram logo o seu estado
+        if (ativo !== 'previsoes') conteudoVisivel();
+    }, [ativo]);
+    useEffect(() => {
         const seguirHash = () => {
             const separador = separadorDoHash(location.hash);
             if (separador) abrir(separador);
@@ -67,6 +73,7 @@ export function App() {
                 </main>
                 <Rodape className={e.rodape} />
             </div>
+            <Avisos />
         </>
     );
 }

@@ -73,6 +73,7 @@ function procurarDefeitos() {
 
 /** Guarda a captura em tests/capturas/ e falha com erros de acessibilidade ou defeitos de aspeto. */
 export async function verificarAspeto(page: Page, nome: string) {
+    await expect(page.locator('#abertura')).toHaveCount(0);
     await page.evaluate(() => document.fonts.ready);
     mkdirSync(CAPTURAS, { recursive: true });
     await page.screenshot({ path: join(CAPTURAS, `${nome}.png`), fullPage: true, style: '* { content-visibility: visible !important; }' });
