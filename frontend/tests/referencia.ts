@@ -45,6 +45,18 @@ export const esperado = json<{
         top10: Record<Piso, { nome: string; elo: string; largura: number }[]>;
         elo: Grafico;
     };
+    estilos: {
+        kpis: Record<string, string>;
+        cartoes: { grupo: number; estilo: string; tamanho: string; caracteristicas: string[]; exemplos: string[] }[];
+        distribuicao: { estilo: string; n: string; parte: string }[];
+        tamanhos: Grafico;
+        porEpoca: { rotulos: number[]; series: { nome: string; valores: number[] }[] };
+        casos: Record<string, {
+            resumo: { titulo: string; valor: string; nota: string }[];
+            perfil: { rotulos: string[]; series: { nome: string; valores: number[] }[] };
+            nuvem: { nome: string; n: number }[];
+        }>;
+    };
 }>('./esperado.json');
 
 export const DIAS_COM_JOGOS = ['2026-06-22', '2026-10-20', '2026-12-16'] as const;

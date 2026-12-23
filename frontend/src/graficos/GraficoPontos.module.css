@@ -1,0 +1,3 @@
+.caixa { position: relative; height: 480px; margin-top: var(--espaco-16); }
+
+@media (max-width: 860px) { .caixa { height: 340px; } }

@@ -15,12 +15,19 @@ export function milhares(valor: number): string {
 
 export const percentagem = (valor: number, casas = 1): string => `${numero(valor, casas)}%`;
 
-/** Percentagem com sinal. O que arredonda para zero não leva sinal. */
-export function comSinal(valor: number, casas = 1): string {
-    const texto = percentagem(Math.abs(valor), casas);
+/** Número com sinal. O que arredonda para zero não leva sinal. */
+export function sinal(valor: number, casas = 1): string {
+    const texto = numero(Math.abs(valor), casas);
     if (Number(valor.toFixed(casas)) === 0) return texto;
     return `${valor > 0 ? '+' : '-'}${texto}`;
 }
+
+/** Percentagem com sinal. */
+export const comSinal = (valor: number, casas = 1): string => `${sinal(valor, casas)}%`;
+
+/** "2", "2 e 5", "0, 2 e 5". */
+export const enumerar = (itens: (string | number)[]): string =>
+    itens.length > 1 ? `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}` : itens.join('');
 
 export function odd(valor: unknown): string {
     const n = valor === null || valor === '' ? NaN : Number(valor);

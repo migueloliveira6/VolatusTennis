@@ -1,0 +1,7 @@
+.perfil { display: grid; gap: var(--espaco-8); margin-top: var(--espaco-16); }
+.perfil li { display: grid; grid-template-columns: minmax(0, 1.25fr) 1.4fr 44px; align-items: center; gap: var(--espaco-8); font-size: var(--tamanho-apoio); line-height: 1.2; }
+.calha { position: relative; height: 14px; background: linear-gradient(var(--cor-linha), var(--cor-linha)) center / 2px 100% no-repeat, var(--cor-elevado); }
+.calha > span { position: absolute; inset-block: 1px; }
+.acima { left: 50%; background: var(--cor-acento); }
+.abaixo { right: 50%; background: var(--cor-apagado); }
+.valor { text-align: right; font-variant-numeric: tabular-nums; color: var(--cor-secundario); }
