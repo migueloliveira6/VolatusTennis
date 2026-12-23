@@ -28,6 +28,7 @@ jobs:
       - uses: actions/checkout@v3
 
       - name: Checkout gh-pages branch (analytics state)
+        id: publicado
         continue-on-error: true
         uses: actions/checkout@v4
         with:
@@ -120,9 +121,59 @@ jobs:
         # data do status.json (dia previsto); nunca substitui um snapshot com previsões por uma lista vazia
         run: python src/snapshot_previsoes.py --site-dir docs
 
+      # Daqui até à publicação, uma falha nunca impede as previsões de sair: fica no ar o que já lá estava.
+      - name: Atualizar o Top 10 e o ELO
+        id: elo
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python src/generate_elo_site.py --repor gh-pages-prev/data
+          gh release download dados-tml --pattern tennis_tml.db --dir datasets --clobber
+          python src/generate_elo_site.py --db datasets/tennis_tml.db
+
+      - name: Setup Node
+        id: node
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Compilar o site
+        id: site
+        continue-on-error: true
+        timeout-minutes: 8
+        working-directory: frontend
+        env:  # as dependências do site não precisam dos segredos do Telegram
+          TOKEN_BOT: ''
+          CHAT_ID: ''
+        run: |
+          npm ci --ignore-scripts
+          npm run verificar
+          npm run build
+          cp -R dist/. ../docs/
+
+      - name: Avisar se o site ou o ELO não foram atualizados
+        if: steps.site.outcome != 'success' || steps.elo.outcome != 'success'
+        run: |
+          echo "::warning::Site: ${{ steps.site.outcome }}. ELO: ${{ steps.elo.outcome }}. O que falhou fica como estava."
+
+      # Sem o estado publicado, docs/ só tem as estatísticas velhas do repositório, que iam apagar o histórico.
+      # Não as publicando, o keep_files deixa ficar as que estão no ar.
+      - name: Proteger o histórico publicado
+        if: steps.publicado.outcome != 'success'
+        run: |
+          rm -rf docs/analytics docs/data
+          echo "::warning::Não foi possível ler o gh-pages: hoje só saem as previsões. As estatísticas ficam como estavam."
+
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./docs
+          keep_files: true  # sem isto, uma compilação falhada apagava o site
           commit_message: "Atual previsões diárias"

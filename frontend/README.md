@@ -37,3 +37,33 @@ Os testes da troca de versão precisam do site antigo em `.antigo/`: `node scrip
 - O service worker fica em `/sw.js` e as caches chamam-se `volatus-shell-*` e `volatus-data`. Mudar estes nomes
   deixa versões antigas presas em quem já instalou a app.
 - Os nomes dos estilos de jogo ficam em inglês, como no JSON.
+
+## Publicação
+
+O workflow diário (`.github/workflows/predictions.yml`) compila o site e publica-o com as previsões. Não há passo
+manual: o que estiver na `main` sai na execução seguinte.
+
+Se a compilação ou os testes falharem, saem só os dados e o site publicado fica como estava. O aviso aparece no
+resumo da execução, em GitHub → Actions.
+
+## Voltar atrás
+
+**Um erro numa versão nova:** `git revert` do commit na `main`. A execução seguinte publica a versão corrigida.
+
+**Voltar ao site anterior ao React:** `git revert` do PR que passou a compilar o site. `docs/` volta a ter o site antigo
+e a execução seguinte publica-o.
+
+**Sem esperar pela execução seguinte:** repor só a página no `gh-pages`, a partir da etiqueta `site-antes-react`. As
+previsões e o histórico não são tocados. Não correr enquanto um workflow estiver a publicar.
+
+```bash
+git fetch origin gh-pages tag site-antes-react
+git worktree add --detach ../volatus-repor origin/gh-pages
+git -C ../volatus-repor checkout site-antes-react -- index.html sw.js site.webmanifest favicon.ico css js img fonts
+git -C ../volatus-repor commit -m "Repõe o site anterior ao React"
+git -C ../volatus-repor push origin HEAD:gh-pages
+git worktree remove ../volatus-repor
+```
+
+Isto só dura até à execução seguinte, que volta a publicar o que está na `main`: fazer também o `git revert`.
+Quem tem a app instalada também recua, porque o service worker antigo limpa as caches novas.

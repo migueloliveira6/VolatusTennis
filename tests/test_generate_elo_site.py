@@ -114,3 +114,33 @@ def test_main_sem_bd_ou_sem_jogos_da_erro_e_mantem_os_ficheiros(tmp_path, prepar
     antigo.write_text('{"antigo": true}', encoding='utf-8')
     assert gerador.main(['--db', str(tmp_path / 'bd.db'), '--output-dir', str(tmp_path / 'data')]) == 1
     assert antigo.read_text(encoding='utf-8') == '{"antigo": true}'
+
+
+def _publicar(pasta, ultima_data, nome='Jannik Sinner'):
+    pasta.mkdir(parents=True, exist_ok=True)
+    (pasta / 'elo_trends.json').write_text(json.dumps({nome: {'dates': ['2024-01-01', ultima_data], 'elos': [1, 2]}}), encoding='utf-8')
+    (pasta / 'top10_by_surface.json').write_text(json.dumps({'hard': [{'name': nome}]}), encoding='utf-8')
+    return pasta
+
+
+@pytest.mark.parametrize('publicado, repositorio, fica', [
+    ('2026-12-20', '2026-12-14', 'publicado'),
+    ('2025-05-01', '2026-12-14', 'repositorio'),
+    ('2026-12-14', '2026-12-14', 'repositorio'),
+])
+def test_repor_fica_com_os_dados_mais_recentes(tmp_path, publicado, repositorio, fica):
+    anterior = _publicar(tmp_path / 'gh-pages', publicado, 'publicado')
+    destino = _publicar(tmp_path / 'docs', repositorio, 'repositorio')
+    assert gerador.main(['--repor', str(anterior), '--output-dir', str(destino)]) == 0
+    assert list(json.loads((destino / 'elo_trends.json').read_text(encoding='utf-8'))) == [fica]
+    assert json.loads((destino / 'top10_by_surface.json').read_text(encoding='utf-8'))['hard'][0]['name'] == fica
+
+
+def test_repor_sem_dados_publicados_ou_estragados_nao_mexe(tmp_path):
+    destino = _publicar(tmp_path / 'docs', '2026-12-14', 'repositorio')
+    antes = (destino / 'elo_trends.json').read_bytes()
+    assert gerador.main(['--repor', str(tmp_path / 'nada'), '--output-dir', str(destino)]) == 0
+    estragado = _publicar(tmp_path / 'gh-pages', '2026-12-20')
+    (estragado / 'elo_trends.json').write_text('<!DOCTYPE html>', encoding='utf-8')
+    assert gerador.main(['--repor', str(estragado), '--output-dir', str(destino)]) == 0
+    assert (destino / 'elo_trends.json').read_bytes() == antes

@@ -42,16 +42,16 @@ O **VolatusTennis** prevê o vencedor dos jogos ATP do dia seguinte e publica as
 | **Previsões** | Jogos de amanhã por torneio: vencedor previsto, probabilidade, diferença de ELO, H2H, odds, stake sugerido e ROI esperado. Filtros por torneio e "Só com valor". |
 | **Estatísticas** | Taxa de acerto global, evolução mensal, acerto por faixa de confiança, Top 10 por superfície e evolução do ELO. |
 | **Histórico** | Cada previsão avaliada, jogo a jogo, com filtros (período, torneio, superfície, confiança, jogador, só apostas), ROI e lucro das apostas sugeridas, curva da banca, maior queda e gráfico de calibração (confiança vs. acerto real). |
-| **Clustering** | Estilos de jogo dos jogadores por temporada: mapa 2D, distribuição por cluster, evolução e radar do perfil, com pesquisa por jogador. |
+| **Estilos** | Estilos de jogo dos jogadores por temporada: mapa, distribuição pelos grupos, evolução e perfil de cada grupo, com pesquisa por jogador. |
 
-O site é uma página única (`docs/index.html`) em HTML, CSS e JavaScript com [Chart.js](https://www.chartjs.org/). Funciona em telemóvel e com teclado e leitores de ecrã (separadores e pesquisa com WAI-ARIA).
+O site é feito em [React](https://react.dev/) e TypeScript, com [Chart.js](https://www.chartjs.org/), e compilado pelo [Vite](https://vite.dev/) para ficheiros estáticos. O código está em [`frontend/`](frontend/README.md). Funciona em telemóvel e com teclado e leitores de ecrã (separadores e pesquisa com WAI-ARIA).
 
 ### Instalar no telemóvel
 
 O site instala-se como uma app (PWA), com ícone no ecrã principal, ecrã inteiro e funcionamento offline com os últimos dados guardados:
 
-- **Android:** abrir o site no Chrome e tocar em **Instalar app** (no site ou no menu do Chrome).
-- **iPhone:** abrir o site no Safari, tocar em **Partilhar** e escolher **Adicionar ao ecrã principal**. O botão **Instalar app** do site mostra estes passos.
+- **Android:** abrir o site no Chrome e tocar em **Instalar** no site, ou em **Instalar app** no menu do Chrome.
+- **iPhone:** abrir o site no Safari, tocar em **Partilhar** e escolher **Adicionar ao ecrã principal**. O botão **Instalar** do site mostra estes passos.
 
 Os avisos diários das previsões chegam pelo canal do Telegram (botão **Telegram** no site).
 
@@ -234,12 +234,15 @@ pytest -q
 
 ### Ver o site localmente
 
+Com o [Node.js](https://nodejs.org/) 22 ou mais recente:
+
 ```bash
-cd docs
-python -m http.server 8000
+cd frontend
+npm ci
+npm run dev
 ```
 
-Depois abra `http://localhost:8000`.
+Abra o endereço que aparece no terminal. Os dados são os publicados em volatustennis.me. Os outros comandos e a forma de repor uma versão anterior estão em [`frontend/README.md`](frontend/README.md).
 
 ## Modelo de machine learning
 
@@ -320,7 +323,8 @@ O workflow `.github/workflows/predictions.yml` corre todos os dias. É disparado
 2. **Compara** as previsões de ontem (snapshot do dia) com os resultados reais.
 3. Descarrega o modelo da release `modelo-producao`, **faz scraping** dos jogos e odds de amanhã no BetExplorer, **gera as previsões** e **envia-as para o Telegram**.
 4. Gera `docs/predicts/predictions.json` e atualiza as estatísticas e o `track_record.json`.
-5. Guarda o snapshot do dia e publica `docs/` no `gh-pages`, que serve [volatustennis.me](https://volatustennis.me).
+5. Guarda o snapshot do dia e atualiza o Top 10 e a evolução do ELO.
+6. Compila o site (`frontend/`) e publica tudo no `gh-pages`, que serve [volatustennis.me](https://volatustennis.me). Se a compilação falhar, as previsões são publicadas na mesma e o site fica na versão anterior.
 
 Cerca de 6h depois (~04:50 UTC) corre um segundo workflow, `.github/workflows/check_new_matches.yml`, disparado pelo cron-job.org com o `event_type` `check-new-matches`. Alguns jogos do dia só aparecem no BetExplorer depois do run principal (a ronda anterior acaba tarde). Este workflow procura jogos com odds, ainda por começar, que não estejam no site, prevê só esses e acrescenta-os às previsões e ao snapshot do dia. Envia ainda uma mensagem no Telegram só com os jogos novos. Para testar localmente sem escrever nem enviar nada:
 
@@ -371,11 +375,8 @@ Uma linha por previsão avaliada (alimenta o separador Histórico):
 VolatusTennis/
 ├── .github/workflows/
 │   └── predictions.yml         # pipeline diária
-├── docs/                       # site (GitHub Pages)
-│   ├── index.html
-│   ├── css/ · js/              # estilos e lógica do site
-│   ├── sw.js                   # service worker (app instalável e offline)
-│   ├── img/                    # logo, ícones, imagem de partilha
+├── frontend/                   # site em React (compilado para docs/ ao publicar)
+├── docs/                       # dados do site (GitHub Pages)
 │   ├── predicts/               # previsões do dia + snapshots
 │   ├── analytics/              # estatísticas, histórico, clustering
 │   └── data/                   # top 10 e evolução do ELO
@@ -438,7 +439,7 @@ O código, os comentários e as colunas de dados estão em português; mantenha 
 - [TennisMyLife](https://stats.tennismylife.org/): jogos ATP, Challenger e qualifying. Os dados são para uso pessoal, educativo e **não comercial**; o VolatusTennis não tem fins comerciais
 - [Jeff Sackmann / tennis_atp](https://github.com/JeffSackmann/tennis_atp) e [Tennis Abstract](https://www.tennisabstract.com/): formato dos dados e histórico usado nas versões anteriores
 - [BetExplorer](https://www.betexplorer.com/tennis/): jogos, odds e resultados do dia (até 11/2026 o TennisExplorer, que fecha a 16/12/2026)
-- [XGBoost](https://xgboost.readthedocs.io/), [Optuna](https://optuna.org/), [scikit-learn](https://scikit-learn.org/), [Chart.js](https://www.chartjs.org/)
+- [XGBoost](https://xgboost.readthedocs.io/), [Optuna](https://optuna.org/), [scikit-learn](https://scikit-learn.org/), [React](https://react.dev/), [Vite](https://vite.dev/), [Chart.js](https://www.chartjs.org/)
 
 **LinkedIn:** [luis-oliveira6](https://www.linkedin.com/in/luis-oliveira6) · **Site:** [volatustennis.me](https://volatustennis.me) · **Repositório:** [github.com/migueloliveira6/VolatusTennis](https://github.com/migueloliveira6/VolatusTennis)
 
