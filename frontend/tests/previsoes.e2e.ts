@@ -120,7 +120,7 @@ test('com um jogo não há filtros e aparecem os últimos acertos', async ({ pag
     const acertos = page.getByRole('region', { name: 'Como o modelo tem acertado' });
     await expect(acertos).toContainText('64,5%de acerto em 2\u00a0259 previsões avaliadas');
     await expect(acertos.getByRole('listitem')).toHaveCount(5);
-    await expect(acertos.getByRole('listitem').first()).toHaveText('12/12Martin Landaluce vs Rei Sakamoto53,6%✓ Acertou');
+    await expect(acertos.getByRole('listitem').first()).toHaveText('12/12Darwin Blanch vs Jan Kumstat75,6%✓ Acertou');
     await acertos.getByRole('link', { name: 'Ver histórico' }).click();
     await expect(page.getByRole('tab', { name: 'Histórico' })).toHaveAttribute('aria-selected', 'true');
 });

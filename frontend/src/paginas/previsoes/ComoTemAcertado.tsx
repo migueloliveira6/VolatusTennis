@@ -1,6 +1,7 @@
 import type { GlobalJson, PrevisaoAvaliada } from '../../dados/tipos';
 import { useRecurso } from '../../dados/useRecurso';
 import { dataCurta, milhares, percentagem } from '../../regras/formato';
+import { porData } from '../../regras/historico';
 import e from './ComoTemAcertado.module.css';
 
 /** Dias com poucos jogos: o espaço livre mostra como o modelo tem acertado. Sem estes dados, não aparece. */
@@ -8,7 +9,7 @@ export function ComoTemAcertado() {
     const global = useRecurso<GlobalJson>('analytics/global_stats.json');
     const historico = useRecurso<PrevisaoAvaliada[]>('analytics/track_record.json');
     if (global.estado !== 'pronto' || historico.estado !== 'pronto') return null;
-    const ultimas = historico.dados.slice(-5).reverse();
+    const ultimas = porData(historico.dados).slice(0, 5);
     return (
         <section className={e.bloco} aria-labelledby="titulo-acertos">
             <div className={e.topo}><h2 id="titulo-acertos">Como o modelo tem acertado</h2><a href="#historico">Ver histórico</a></div>

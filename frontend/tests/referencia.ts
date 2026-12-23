@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import type { PrevisaoJson, StatusJson } from '../src/dados/tipos';
+import type { PrevisaoAvaliada, PrevisaoJson, StatusJson } from '../src/dados/tipos';
+import type { FiltroHistorico } from '../src/regras/historico';
 
 const ler = (caminho: string) => readFileSync(new URL(caminho, import.meta.url));
 const json = <T>(caminho: string) => JSON.parse(ler(caminho).toString('utf8')) as T;
@@ -20,9 +21,21 @@ export interface PrevisoesEsperadas {
     }[];
 }
 
+export interface CasoHistorico {
+    filtro: FiltroHistorico;
+    kpis: string[];
+    contagem: string;
+    primeiras: number;
+    /** data, torneio · superfície, jogo, previsão, resultado, odd, stake, lucro */
+    linhas: string[][];
+    banca: { rotulos: string[]; series: number[][] } | null;
+    calibracao: { rotulos: string[]; series: [(number | null)[], (number | null)[]] };
+}
+
 /** O que o site antigo mostra com os dados congelados (gerado por scripts/esperado.mjs). */
 export const esperado = json<{
     previsoes: Record<string, PrevisoesEsperadas | { semJogos: { titulo: string; texto: string } }>;
+    historico: { torneios: string[]; superficies: string[]; casos: CasoHistorico[] };
 }>('./esperado.json');
 
 export const DIAS_COM_JOGOS = ['2026-06-22', '2026-10-20', '2026-12-16'] as const;
@@ -32,3 +45,4 @@ export const statusDe = (dia: string) => json<StatusJson>(`./dados/dias/${dia}/s
 export const comum = <T>(caminho: string): T => (caminho.endsWith('.gz')
     ? JSON.parse(gunzipSync(ler(`./dados/comum/${caminho}`)).toString('utf8')) as T
     : json<T>(`./dados/comum/${caminho}`));
+export const historicoCompleto = () => comum<PrevisaoAvaliada[]>('analytics/track_record.json');
