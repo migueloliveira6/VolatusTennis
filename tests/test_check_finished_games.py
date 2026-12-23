@@ -1,6 +1,7 @@
 """check_finished_games: deteta ficheiros novos no TML, junta os jogos à BD e decide quando treinar (sem rede)."""
 import json
 import os
+from datetime import date
 
 import check_finished_games as cfg
 import tml_data
@@ -129,3 +130,16 @@ def test_github_outputs_and_summary(tmp_path, monkeypatch):
                         str(tmp_path / 'modelos'))
     assert saida.read_text() == 'bd_atualizada=true\ntreinou=false\n'
     assert 'Jogos novos na BD: 4' in resumo.read_text(encoding='utf-8')
+
+
+def test_treino_inclui_os_jogos_do_ano_corrente(monkeypatch):
+    """O treino corre sem --end-year: em janeiro tem de apanhar os jogos do ano novo."""
+    import train_model
+
+    class Janeiro(date):
+        @classmethod
+        def today(cls):
+            return cls(2027, 1, 12)
+
+    monkeypatch.setattr(train_model, 'date', Janeiro, raising=False)
+    assert train_model.build_parser().parse_args([]).end_year == 2027

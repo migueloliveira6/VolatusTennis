@@ -16,7 +16,7 @@ import argparse
 import joblib
 import logging
 import subprocess
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import pandas as pd
 
@@ -31,7 +31,6 @@ DEFAULT_EXCLUDED_GROUPS = ('fatigue', 'momentum')
 # BD do TennisMyLife começa em 2012: 2012-2013 só aquecem o estado (ELO, forma, H2H), o treino começa em 2014
 DEFAULT_HISTORY_START_YEAR = 2012
 DEFAULT_START_YEAR = 2014
-DEFAULT_END_YEAR = 2026
 LOG_DIR = 'logs'
 METRICS_DIR = 'metrics'
 
@@ -66,7 +65,7 @@ def build_parser():
                         help='Primeiro ano com exemplos de treino')
     parser.add_argument('--history-start-year', type=int, default=DEFAULT_HISTORY_START_YEAR,
                         help='Primeiro ano carregado da BD (os anos antes de --start-year só aquecem o estado)')
-    parser.add_argument('--end-year', type=int, default=DEFAULT_END_YEAR)
+    parser.add_argument('--end-year', type=int, default=date.today().year)
     parser.add_argument('--trials', type=int, default=None, help='Nº de trials Optuna (default: OPTUNA_TRIALS ou 10)')
     parser.add_argument('--model-dir', default=MODEL_PATH, help='Pasta de saída dos modelos (default: MODEL_PATH)')
     parser.add_argument('--no-refit', action='store_true', help='Não refazer o fit final com 100%% dos dados')
