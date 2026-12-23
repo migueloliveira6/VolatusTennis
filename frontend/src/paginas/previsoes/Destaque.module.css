@@ -1,0 +1,55 @@
+.destaque { margin-bottom: var(--espaco-24); border-radius: var(--canto-painel); overflow: hidden; background: var(--cor-painel); }
+.topo { display: flex; align-items: center; gap: var(--espaco-12); padding: var(--espaco-12) var(--espaco-24); }
+.topo h2 { font-size: var(--tamanho-texto); font-weight: 600; }
+.topo p { margin-left: auto; color: var(--cor-secundario); }
+
+.arena { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 290px; container-type: inline-size; }
+.lado { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: var(--espaco-40) var(--espaco-56); color: var(--cor-apagado); font-family: var(--letra-titulo); }
+.lado + .lado { align-items: flex-end; text-align: right; }
+.previsao { display: flex; align-items: center; gap: var(--espaco-4); min-height: 24px; margin-bottom: var(--espaco-8); font-family: var(--letra-texto); font-weight: 600; white-space: nowrap; }
+/* o nome parte-se em linhas para não passar a rede (--prob é a percentagem deste lado) */
+.nome { max-width: min(var(--largura-nome, 11ch), calc(var(--prob) * 1cqw - 72px)); font-size: calc(var(--tamanho-nome-destaque) * .82); font-weight: 700; line-height: .98; text-wrap: balance; }
+.prob { font-size: calc(var(--tamanho-destaque) * .64); font-weight: 800; line-height: .9; letter-spacing: -.02em; }
+.prob small { font-size: .5em; font-weight: 700; }
+.odd { margin-top: var(--espaco-8); font-family: var(--letra-texto); font-size: var(--tamanho-nome); color: var(--cor-texto); }
+.vencedor { color: var(--cor-texto); }
+.vencedor .nome { font-size: var(--tamanho-nome-destaque); }
+.vencedor .prob { font-size: var(--tamanho-destaque); color: var(--cor-acento); }
+
+/* com mais jogos o destaque encolhe, para a lista começar no primeiro ecrã */
+.curto { --largura-nome: 18ch; }
+.curto .arena { min-height: 214px; }
+.curto .lado { padding-block: var(--espaco-32); }
+.curto .nome { font-size: calc(var(--tamanho-nome-destaque-curto) * .8); }
+.curto .prob { font-size: calc(var(--tamanho-destaque-curto) * .67); }
+.curto .vencedor .nome { font-size: var(--tamanho-nome-destaque-curto); }
+.curto .vencedor .prob { font-size: var(--tamanho-destaque-curto); }
+
+/* favorito muito forte: os nomes ficam em cima, sem depender da largura de cada lado, e o campo por baixo */
+.porBaixo .arena { min-height: 0; padding-bottom: var(--altura-campo-largo); }
+.porBaixo .lado { justify-content: flex-end; padding-block: var(--espaco-24); }
+.porBaixo .nome { max-width: 18ch; }
+
+.regua { position: relative; height: 34px; font-size: var(--tamanho-apoio); line-height: 34px; }
+.regua span { position: absolute; padding: 0 var(--espaco-8); white-space: nowrap; }
+.modelo { color: var(--cor-acento); font-weight: 600; }
+
+.fundo { display: grid; grid-template-columns: minmax(230px, .8fr) 2.4fr; border-top: 1px solid var(--cor-linha-suave); }
+.aposta { padding: var(--espaco-24); background: var(--cor-acento); color: var(--cor-tinta); }
+.aposta b { display: block; font-family: var(--letra-titulo); font-size: var(--tamanho-aposta); font-weight: 800; line-height: 1; }
+.semAposta { background: var(--cor-elevado); color: var(--cor-texto); }
+.semAposta b { font-size: var(--tamanho-kpi); }
+.detalhe { padding: var(--espaco-24); }
+
+@media (max-width: 860px) {
+    .topo { padding: var(--espaco-12) var(--espaco-16); }
+    .topo p { display: none; }
+    .destaque .arena { min-height: 0; padding-bottom: var(--altura-campo); }
+    .destaque .lado { justify-content: flex-end; padding: var(--espaco-8) var(--espaco-16) var(--espaco-16); }
+    .previsao { font-size: var(--tamanho-apoio); }
+    .destaque .nome { max-width: 11ch; }
+    .fundo { grid-template-columns: 1fr; }
+    .aposta { display: flex; align-items: baseline; gap: var(--espaco-8); padding: var(--espaco-12) var(--espaco-16); }
+    .aposta b { font-size: var(--tamanho-kpi); }
+    .detalhe { padding: var(--espaco-16); }
+}

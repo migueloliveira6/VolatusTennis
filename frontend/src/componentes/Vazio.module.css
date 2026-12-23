@@ -1,0 +1,3 @@
+.vazio { display: grid; justify-items: center; gap: var(--espaco-12); padding: var(--espaco-56) var(--espaco-24); text-align: center; }
+.vazio h2 { font-family: var(--letra-titulo); font-size: var(--tamanho-seccao); font-weight: 700; line-height: 1.1; }
+.vazio p { max-width: 48ch; color: var(--cor-secundario); }

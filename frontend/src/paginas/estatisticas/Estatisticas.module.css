@@ -1,0 +1,13 @@
+/* o mesmo campo das Previsões: a rede fica na taxa de acerto */
+.arena { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 214px; border-radius: var(--canto-painel); overflow: hidden; }
+.lado { position: relative; display: flex; flex-direction: column; justify-content: center; padding: var(--espaco-40) var(--espaco-56); }
+.lado + .lado { align-items: flex-end; text-align: right; }
+.lado b { font-family: var(--letra-titulo); font-size: var(--tamanho-destaque-curto); font-weight: 800; line-height: .9; color: var(--cor-acento); }
+.lado + .lado b { font-size: calc(var(--tamanho-destaque-curto) * .62); color: var(--cor-apagado); }
+.lado span { margin-top: var(--espaco-8); font-size: var(--tamanho-nome); font-weight: 600; }
+
+@media (max-width: 860px) {
+    .arena { min-height: 0; padding-bottom: var(--altura-campo); background: var(--cor-painel); }
+    .lado { justify-content: flex-end; padding: var(--espaco-16); }
+    .lado span { font-size: var(--tamanho-apoio); }
+}

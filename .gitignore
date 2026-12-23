@@ -89,3 +89,10 @@ tests/tmp/
 tmp/
 
 
+
+# 🔹 Frontend (frontend/)
+/frontend/node_modules/
+/frontend/.antigo/
+/frontend/tests/capturas/
+/frontend/test-results/
+/frontend/playwright-report/

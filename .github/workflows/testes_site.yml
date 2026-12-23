@@ -1,0 +1,57 @@
+name: Testes do site
+
+on:
+  pull_request:
+    paths: ['frontend/**', '.github/workflows/testes_site.yml']
+  push:
+    branches: [main]
+    paths: ['frontend/**', '.github/workflows/testes_site.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci --ignore-scripts
+
+      - name: Lint, tipos e testes unitários
+        run: npm run verificar
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Peso do JavaScript inicial
+        run: npm run peso
+
+      - name: Repor o site antigo (testes da troca de versão)
+        run: |
+          git fetch --depth 1 origin 0357601e4ff9e82b97ad19462ae5695419b27a4b
+          node scripts/referencia.mjs --casca
+
+      - name: Testes no Chrome
+        run: npx playwright test
+
+      - name: Guardar as capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: |
+            frontend/tests/capturas
+            frontend/test-results
+          retention-days: 7

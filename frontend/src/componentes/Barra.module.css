@@ -1,0 +1,11 @@
+.lista { display: grid; gap: var(--espaco-12); margin-top: var(--espaco-16); }
+.linha { display: grid; grid-template-columns: 84px 1fr 60px; align-items: center; gap: var(--espaco-4) var(--espaco-12); font-variant-numeric: tabular-nums; }
+.calha { position: relative; height: 22px; border-radius: 0 var(--canto-barra) var(--canto-barra) 0; background: var(--cor-elevado); }
+.cheia { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--cor-acento); }
+.marca { position: absolute; inset: -5px auto; width: 3px; transform: translateX(-50%); background: var(--cor-texto); outline: 2px solid var(--cor-painel); }
+.valor { text-align: right; font-family: var(--letra-titulo); font-size: var(--tamanho-painel); font-weight: 700; line-height: 1; }
+.linha small { grid-column: 2 / -1; font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
+.legenda { display: flex; flex-wrap: wrap; gap: var(--espaco-8) var(--espaco-24); margin-top: var(--espaco-16); font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
+.legenda span { display: flex; align-items: center; gap: var(--espaco-8); }
+.legenda i { width: 14px; height: 12px; border-radius: 2px; background: var(--cor-acento); }
+.legenda .traco { width: 3px; height: 16px; background: var(--cor-texto); border-radius: 0; }

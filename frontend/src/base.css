@@ -1,0 +1,34 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+body {
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: var(--letra-texto);
+    font-size: var(--tamanho-texto);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+button, select, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; text-align: inherit; }
+a { color: inherit; }
+ul, ol { list-style: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--cor-acento); outline-offset: 2px; }
+
+.so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* o que recebe foco nunca fica por baixo da barra dos separadores */
+@media (max-width: 860px) {
+    html { scroll-padding-bottom: calc(var(--altura-barra-inferior) + var(--espaco-24) + env(safe-area-inset-bottom)); }
+}

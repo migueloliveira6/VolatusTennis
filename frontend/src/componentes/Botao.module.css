@@ -1,0 +1,20 @@
+.botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espaco-8);
+    min-height: 40px;
+    padding: 0 var(--espaco-16);
+    border: 1px solid var(--cor-linha);
+    border-radius: var(--canto-controlo);
+    font-size: var(--tamanho-apoio);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.botao:hover { border-color: var(--cor-acento); }
+.principal { background: var(--cor-acento); border-color: var(--cor-acento); color: var(--cor-tinta); }
+.principal:hover { background: var(--cor-texto); border-color: var(--cor-texto); }
+
+@media (max-width: 860px) { .botao { min-height: 44px; } }
+@media (max-width: 380px) { .botao { padding: 0 var(--espaco-12); } }

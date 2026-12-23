@@ -1,0 +1,3 @@
+.grupo { margin-top: var(--espaco-24); }
+.grupo h2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-4) var(--espaco-12); margin-bottom: var(--espaco-12); font-family: var(--letra-titulo); font-size: var(--tamanho-seccao); font-weight: 700; line-height: 1.1; }
+.grupo h2 small { font-family: var(--letra-texto); font-size: var(--tamanho-apoio); font-weight: 400; color: var(--cor-secundario); }

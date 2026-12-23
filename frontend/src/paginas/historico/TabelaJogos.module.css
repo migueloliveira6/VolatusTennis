@@ -1,0 +1,29 @@
+.contagem { margin-bottom: var(--espaco-8); color: var(--cor-secundario); }
+.tabela { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tabela th { padding: var(--espaco-8) var(--espaco-12) var(--espaco-8) 0; border-bottom: 1px solid var(--cor-linha); text-align: left; font-size: var(--tamanho-apoio); font-weight: 600; color: var(--cor-secundario); }
+.tabela td { padding: var(--espaco-12) var(--espaco-12) var(--espaco-12) 0; border-bottom: 1px solid var(--cor-linha-suave); vertical-align: top; line-height: 1.35; }
+.tabela tr > :last-child { padding-right: 0; }
+.tabela small { display: block; font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
+.tabela .numero { text-align: right; }
+.tabela b { font-weight: 600; }
+.ganho { color: var(--cor-ganho); }
+.perda { color: var(--cor-perda); }
+.soTelemovel { display: none; }
+.mais { margin-top: var(--espaco-24); }
+
+/* no telemóvel cada jogo são três linhas, com os mesmos dados */
+@media (max-width: 860px) {
+    .tabela, .tabela tbody { display: block; }
+    .tabela thead { display: none; }
+    .tabela tr { display: grid; grid-template-columns: 1fr auto auto; gap: 2px var(--espaco-8); padding: var(--espaco-12) 0; border-bottom: 1px solid var(--cor-linha-suave); }
+    .tabela td { padding: 0; border: 0; }
+    .soTelemovel { display: inline; }
+    .tabela .soComputador { display: none; }
+    .jogo { grid-area: 1 / 1; }
+    .previsao { grid-area: 2 / 1; font-size: var(--tamanho-apoio); }
+    .resultado { grid-area: 1 / 2 / 3 / 4; text-align: right; }
+    .tabela .data { grid-area: 3 / 1; font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
+    .tabela .stake { grid-area: 3 / 2; font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
+    .tabela .lucro { grid-area: 3 / 3; font-size: var(--tamanho-apoio); }
+    .tabela .semAposta { display: none; }
+}

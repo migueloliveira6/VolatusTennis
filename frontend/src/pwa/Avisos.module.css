@@ -1,0 +1,4 @@
+.avisos { position: fixed; z-index: 20; inset: auto var(--espaco-16) var(--espaco-16); display: grid; justify-items: center; gap: var(--espaco-8); pointer-events: none; }
+.aviso { display: flex; align-items: center; gap: var(--espaco-16); max-width: 100%; padding: var(--espaco-12) var(--espaco-16); border: 1px solid var(--cor-linha); border-radius: var(--canto-painel); background: var(--cor-elevado); pointer-events: auto; }
+
+@media (max-width: 860px) { .avisos { bottom: calc(var(--altura-barra-inferior) + var(--espaco-12) + env(safe-area-inset-bottom)); } }

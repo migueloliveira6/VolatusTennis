@@ -1,0 +1,30 @@
+.ficha { display: grid; grid-template-columns: 1.3fr auto; gap: var(--espaco-16) var(--espaco-32); align-items: end; margin-top: var(--espaco-16); padding: var(--espaco-24); border-radius: var(--canto-painel); background: var(--cor-painel); }
+.ficha h2 { font-family: var(--letra-titulo); font-size: var(--tamanho-kpi); font-weight: 700; line-height: 1.05; }
+.ficha dl { display: flex; flex-wrap: wrap; gap: var(--espaco-16) var(--espaco-32); }
+.ficha dl > div { display: flex; flex-direction: column-reverse; }
+.ficha dt, .tecnico dt { font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
+.ficha dd { font-size: var(--tamanho-nome); font-weight: 600; }
+
+/* a largura de cada parte é a percentagem de épocas */
+.tira { display: flex; gap: 2px; border-radius: var(--canto-painel); overflow: hidden; }
+.tira li { min-width: 0; padding: var(--espaco-16); background: var(--cor-elevado); }
+.tira li:first-child { background: var(--cor-zona); }
+.tira b { display: block; font-family: var(--letra-titulo); font-size: var(--tamanho-kpi); font-weight: 800; line-height: 1; }
+.tira span { display: block; font-weight: 600; }
+.tira small { font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
+.tira li:first-child small { color: var(--cor-apagado); }
+
+.tecnico { margin-top: var(--espaco-32); padding-top: var(--espaco-8); border-top: 1px solid var(--cor-linha-suave); }
+.tecnico summary { display: list-item; padding: var(--espaco-12) 0; font-weight: 600; cursor: pointer; }
+.tecnico dl { display: flex; flex-wrap: wrap; gap: var(--espaco-16) var(--espaco-40); padding: var(--espaco-8) 0; }
+.tecnico dd { font-weight: 600; }
+
+@media (max-width: 1100px) { .ficha { grid-template-columns: 1fr; } }
+@media (max-width: 860px) {
+    .ficha { padding: var(--espaco-16); }
+    .ficha dl { display: grid; grid-template-columns: 1fr 1fr; }
+    .ficha dl > div { justify-content: flex-end; }
+    .tira { flex-direction: column; }
+    .tira li { display: grid; grid-template-columns: 74px 1fr auto; align-items: center; gap: var(--espaco-8); padding: var(--espaco-12) var(--espaco-16); }
+    .tira b { font-size: var(--tamanho-seccao); }
+}

@@ -1,0 +1,16 @@
+.nota { color: var(--cor-secundario); margin-bottom: var(--espaco-16); }
+.grupo { display: grid; grid-template-columns: 1.25fr 150px 200px 2fr; align-items: center; gap: var(--espaco-8) var(--espaco-24); padding: var(--espaco-16) 0; border-top: 1px solid var(--cor-linha-suave); }
+.grupo h3 { font-family: var(--letra-titulo); font-size: var(--tamanho-painel); font-weight: 700; line-height: 1.1; }
+.grupo small { display: block; font-size: var(--tamanho-apoio); line-height: 1.4; color: var(--cor-secundario); }
+.grupo b { font-family: var(--letra-titulo); font-size: var(--tamanho-seccao); font-weight: 700; line-height: 1; }
+.grupo p + p { margin-top: var(--espaco-4); }
+.grupo p span { color: var(--cor-secundario); }
+.doJogador { margin: 0 calc(-1 * var(--espaco-16)); padding-inline: var(--espaco-16); border-radius: var(--canto-painel); background: var(--cor-elevado); }
+.doJogador h3 + small { color: var(--cor-acento); font-weight: 600; }
+.linha { display: block; width: 100%; height: 48px; overflow: visible; fill: none; stroke: var(--cor-acento); stroke-width: 2; }
+.linha line { stroke: var(--cor-linha); stroke-width: 1; }
+
+@media (max-width: 1100px) {
+    .grupo { grid-template-columns: 1fr 1fr; }
+    .grupo > :first-child, .grupo > :last-child { grid-column: 1 / -1; }
+}

@@ -1,0 +1,5 @@
+.titulo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--espaco-12) var(--espaco-40); padding: var(--espaco-32) 0 var(--espaco-24); }
+.titulo h1 { font-family: var(--letra-titulo); font-size: var(--tamanho-titulo); font-weight: 700; line-height: 1; letter-spacing: -.005em; }
+.titulo p { margin-top: var(--espaco-8); color: var(--cor-secundario); }
+
+@media (max-width: 860px) { .titulo { padding: var(--espaco-24) 0 var(--espaco-16); } }

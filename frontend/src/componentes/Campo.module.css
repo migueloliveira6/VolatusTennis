@@ -1,0 +1,26 @@
+.campo { position: absolute; inset: 0; overflow: hidden; background: var(--cor-elevado); }
+.campo > * { position: absolute; inset-block: 0; }
+.zona { background: var(--cor-zona); }
+.faixaOdds { background: repeating-linear-gradient(135deg, var(--cor-faixa) 0 3px, transparent 3px 9px); }
+.rede { width: 3px; transform: translateX(-50%); background: var(--cor-acento); }
+.campo > .marcacoes { inset: 22px; border: 1.5px solid var(--cor-marcacao); }
+.marcacoes::before { content: ''; position: absolute; inset: 14px 0; border-block: 1.5px solid var(--cor-marcacao); }
+
+.faixa { inset: auto 0 0; height: var(--altura-campo-largo); }
+
+/* na lista, a rede e a faixa das odds ficam junto às margens do campo, para não riscarem nomes nem números */
+.linha > .rede { bottom: auto; width: 3px; height: var(--espaco-12); }
+.linha > .emBaixo { top: auto; bottom: 0; }
+.linha > .faixaOdds { mask: linear-gradient(black var(--espaco-12), transparent 0 calc(100% - var(--espaco-12)), black 0); }
+
+/* sem largura para os nomes e a rede, o campo da lista passa para uma faixa por baixo */
+@media (max-width: 1100px) {
+    .linha { inset: auto 0 0; height: var(--espaco-12); background: var(--cor-linha-suave); }
+}
+/* no telemóvel, também o do destaque */
+@media (max-width: 860px) {
+    .campo { inset: auto 0 0; height: var(--altura-campo); }
+    .campo.linha { height: var(--espaco-12); }
+    .campo > .marcacoes { inset: 8px; }
+    .marcacoes::before { inset: 7px 0; }
+}

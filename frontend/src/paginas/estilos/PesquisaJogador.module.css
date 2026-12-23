@@ -1,0 +1,14 @@
+.pesquisa { display: flex; flex-wrap: wrap; align-items: end; gap: var(--espaco-12); }
+.campo { position: relative; flex: 0 1 420px; }
+.campo label { display: block; margin-bottom: var(--espaco-8); font-weight: 600; }
+.campo input { width: 100%; min-height: 44px; padding: 0 var(--espaco-12); border: 1px solid var(--cor-linha); border-radius: var(--canto-controlo); background: var(--cor-painel); }
+.campo input::placeholder { color: var(--cor-secundario); }
+.lista { position: absolute; z-index: 5; inset: calc(100% + 4px) 0 auto; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--cor-linha); border-radius: var(--canto-controlo); background: var(--cor-elevado); }
+.opcao { display: flex; align-items: center; min-height: 44px; padding: 0 var(--espaco-12); cursor: pointer; }
+.opcao:hover { background: var(--cor-zona); }
+.ativa { background: var(--cor-acento); color: var(--cor-tinta); }
+.ativa:hover { background: var(--cor-acento); }
+.todos { font-weight: 600; border-bottom: 1px solid var(--cor-linha); }
+.semNomes { margin-top: var(--espaco-8); color: var(--cor-secundario); }
+
+@media (max-width: 860px) { .campo { flex-basis: 100%; } }
