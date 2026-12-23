@@ -1,0 +1,89 @@
+name: Update TML Data
+
+# Corre antes da pipeline diária (cron-job.org → repository_dispatch, ~21:00 UTC).
+# Junta à BD os jogos novos do TennisMyLife e volta a treinar o modelo de produção quando
+# entram pelo menos 50 jogos de treino novos (src/check_finished_games.py). Nada vai para o git:
+#   release dados-tml        → tennis_tml.db (BD 2012–hoje, ATP + Challengers + qualifying)
+#   release modelo-producao  → tennis_surface_elo_{model,data}_xgboost.pkl, manifest.json, treino_tml.json
+# O predictions.yml e o check_new_matches.yml descarregam o modelo da release modelo-producao.
+on:
+  repository_dispatch:
+    types: [update-tml-db]
+  workflow_dispatch:
+    inputs:
+      forcar_treino:
+        description: 'Treinar mesmo sem 50 jogos novos'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Mesmo grupo das pipelines do site: o modelo nunca muda a meio de uma previsão
+concurrency:
+  group: site-deploy
+  cancel-in-progress: false
+
+jobs:
+  update-tml:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout main (código)
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Cache dos CSV do TennisMyLife
+        uses: actions/cache@v4
+        with:
+          path: datasets/tml
+          key: tml-csv-${{ github.run_id }}
+          restore-keys: tml-csv-
+
+      - name: Descarregar a BD e o modelo atuais (releases)
+        run: |
+          mkdir -p datasets models/tml
+          gh release download dados-tml --pattern tennis_tml.db --dir datasets --clobber \
+            || echo "Ainda não há BD na release dados-tml: vai ser construída de raiz"
+          gh release download modelo-producao --dir models/tml --clobber \
+            || echo "Ainda não há modelo na release modelo-producao: vai ser treinado"
+
+      - name: Jogos novos, BD e treino
+        id: tml
+        env:
+          FORCAR_TREINO: ${{ inputs.forcar_treino }}
+        run: |
+          ARGS=""
+          if [ "$FORCAR_TREINO" = "true" ]; then ARGS="--forcar-treino"; fi
+          python src/check_finished_games.py --model-dir models/tml $ARGS
+
+      - name: Publicar a BD (release dados-tml)
+        if: steps.tml.outputs.bd_atualizada == 'true'
+        run: |
+          gh release view dados-tml > /dev/null 2>&1 || gh release create dados-tml --latest=false \
+            --title "Dados TennisMyLife" \
+            --notes "BD SQLite construída por src/build_tml_db.py a partir do TennisMyLife (https://stats.tennismylife.org/). Dados para uso pessoal, educativo e não comercial. Atualizada pelo workflow update_tml.yml."
+          gh release upload dados-tml datasets/tennis_tml.db --clobber
+
+      - name: Publicar o modelo (release modelo-producao)
+        if: steps.tml.outputs.treinou == 'true'
+        working-directory: models/tml
+        run: |
+          gh release view modelo-producao > /dev/null 2>&1 || gh release create modelo-producao --latest=false \
+            --title "Modelo de produção" \
+            --notes "Modelo XGBoost usado pelo site e pelo Telegram, treinado pelo workflow update_tml.yml na BD do TennisMyLife. manifest.json tem as métricas de cada treino."
+          gh release upload modelo-producao \
+            tennis_surface_elo_model_xgboost.pkl tennis_surface_elo_data_xgboost.pkl \
+            manifest.json treino_tml.json --clobber

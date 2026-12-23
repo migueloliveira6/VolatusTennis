@@ -46,6 +46,18 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Descarregar o modelo de produção (release modelo-producao)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DIR="${MODEL_PATH:-models}"
+          mkdir -p "$DIR"
+          if gh release download modelo-producao --pattern 'tennis_surface_elo_*_xgboost.pkl' --dir "$DIR" --clobber; then
+            echo "Modelo da release modelo-producao"
+          else
+            echo "::warning::Sem release modelo-producao: a usar o modelo guardado no repositório"
+          fi
+
       - name: Procurar e prever jogos novos
         id: check
         run: python src/check_new_matches.py --site-dir site

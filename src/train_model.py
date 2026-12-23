@@ -16,7 +16,7 @@ import argparse
 import joblib
 import logging
 import subprocess
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import pandas as pd
 
@@ -28,8 +28,9 @@ from model_elo_xgboost import TennisPredictor, MODEL_PATH, MODEL_FILENAME, DATA_
 # Em produção o estado fica congelado no último jogo da BD, por isso ficam fora até a BD
 # ser atualizada diariamente.
 DEFAULT_EXCLUDED_GROUPS = ('fatigue', 'momentum')
-DEFAULT_START_YEAR = 2000
-DEFAULT_END_YEAR = 2026
+# BD do TennisMyLife começa em 2012: 2012-2013 só aquecem o estado (ELO, forma, H2H), o treino começa em 2014
+DEFAULT_HISTORY_START_YEAR = 2012
+DEFAULT_START_YEAR = 2014
 LOG_DIR = 'logs'
 METRICS_DIR = 'metrics'
 
@@ -60,8 +61,11 @@ def time_split(df_in, train_frac=0.7, val_frac=0.15):
 def build_parser():
     parser = argparse.ArgumentParser(description='Treina o modelo de previsão de ténis (XGBoost + ELO)')
     parser.add_argument('--db', default=None, help='Caminho da BD SQLite (default: DB_PATH ou datasets/tennis_data.db)')
-    parser.add_argument('--start-year', type=int, default=DEFAULT_START_YEAR)
-    parser.add_argument('--end-year', type=int, default=DEFAULT_END_YEAR)
+    parser.add_argument('--start-year', type=int, default=DEFAULT_START_YEAR,
+                        help='Primeiro ano com exemplos de treino')
+    parser.add_argument('--history-start-year', type=int, default=DEFAULT_HISTORY_START_YEAR,
+                        help='Primeiro ano carregado da BD (os anos antes de --start-year só aquecem o estado)')
+    parser.add_argument('--end-year', type=int, default=date.today().year)
     parser.add_argument('--trials', type=int, default=None, help='Nº de trials Optuna (default: OPTUNA_TRIALS ou 10)')
     parser.add_argument('--model-dir', default=MODEL_PATH, help='Pasta de saída dos modelos (default: MODEL_PATH)')
     parser.add_argument('--no-refit', action='store_true', help='Não refazer o fit final com 100%% dos dados')
@@ -131,10 +135,10 @@ def main(argv=None):
     start_load = time.time()
     predictor.load_data(
         db_path=args.db,
-        start_date=f'{args.start_year}-01-01',
+        start_date=f'{min(args.history_start_year, args.start_year)}-01-01',
         end_date=f'{args.end_year + 1}-01-01',
     )
-    df = predictor.preprocess_data()
+    df = predictor.preprocess_data(train_from=f'{args.start_year}-01-01')
     load_time = time.time() - start_load
     logger.info(f"Dados preparados em {load_time:.1f}s — {len(df)} linhas")
 

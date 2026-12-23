@@ -20,7 +20,7 @@ from datetime import date, datetime, timezone
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from compare_predictions_results import normalize_name
+from player_names import chave_nome
 from engine import (CHAT_ID, MODEL_PATH, TOKEN_BOT, NeuroTennis, TennisPredicaoAnalyzer,
                     enviar_resultados_telegram, enviar_telegram)
 
@@ -29,7 +29,7 @@ logger = logging.getLogger('check_new_matches')
 
 def par_jogadores(jogador1: str, jogador2: str) -> frozenset:
     """Identifica um jogo pelo par de jogadores, em qualquer ordem."""
-    return frozenset({normalize_name(jogador1), normalize_name(jogador2)})
+    return frozenset({chave_nome(jogador1), chave_nome(jogador2)})
 
 
 def ler_json(path: str, default):

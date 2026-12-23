@@ -62,6 +62,17 @@ def recompute(source_db: str, output_db: str, force: bool = False) -> dict:
     shutil.copy2(source_db, output_db)
 
     conn = sqlite3.connect(output_db)
+    try:
+        return recalcular_elo(conn)
+    finally:
+        conn.close()
+
+
+def recalcular_elo(conn: sqlite3.Connection) -> dict:
+    """Recalcula, sobre a ligação dada, o ELO de todos os jogos e o ELO atual na tabela players.
+
+    Usado por `recompute` (cópia de uma BD existente) e por `build_tml_db.py` (BD nova do TML).
+    """
     cursor = conn.cursor()
     _ensure_policy_columns(cursor)
 
@@ -136,10 +147,7 @@ def recompute(source_db: str, output_db: str, force: bool = False) -> dict:
         player_updates,
     )
     conn.commit()
-    conn.close()
-
-    summary = {'matches': len(matches), **stats}
-    return summary
+    return {'matches': len(matches), **stats}
 
 
 def main(argv=None):
