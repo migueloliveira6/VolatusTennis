@@ -1,0 +1,15 @@
+.painel { min-width: 0; padding: var(--espaco-24); border-radius: var(--canto-painel); background: var(--cor-painel); }
+.painel h2 { font-family: var(--letra-titulo); font-size: var(--tamanho-painel); font-weight: 700; line-height: 1.1; }
+.nota { margin-top: var(--espaco-8); font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
+
+.seccao { margin-top: var(--espaco-40); }
+.seccao > h2 { font-family: var(--letra-titulo); font-size: var(--tamanho-seccao); font-weight: 700; line-height: 1.1; margin-bottom: var(--espaco-12); }
+
+.duas { display: grid; grid-template-columns: 1.55fr 1fr; gap: var(--espaco-16); margin-top: var(--espaco-16); }
+.invertida { grid-template-columns: 1fr 1.55fr; }
+
+@media (max-width: 860px) {
+    .painel { padding: var(--espaco-16); }
+    .seccao { margin-top: var(--espaco-32); }
+    .duas, .invertida { grid-template-columns: minmax(0, 1fr); }
+}

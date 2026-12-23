@@ -1,0 +1,3 @@
+.filtros { display: flex; flex-wrap: wrap; align-items: end; gap: var(--espaco-12); }
+
+@media (max-width: 860px) { .filtros { display: grid; grid-template-columns: 1fr 1fr; } }

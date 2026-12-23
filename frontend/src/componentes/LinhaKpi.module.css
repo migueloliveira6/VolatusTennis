@@ -2,10 +2,14 @@
 .kpis > div { display: flex; flex-direction: column-reverse; }
 .kpis dt { font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
 .kpis dd { font-family: var(--letra-titulo); font-size: var(--tamanho-kpi); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.grelha { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; padding: var(--espaco-24) 0 var(--espaco-8); }
 .ganho { color: var(--cor-ganho); }
 .perda { color: var(--cor-perda); }
 
 @media (max-width: 860px) {
     .kpis { width: 100%; justify-content: space-between; gap: var(--espaco-12); }
     .kpis dd { font-size: var(--tamanho-seccao); }
+    .kpis.grelha { grid-template-columns: repeat(3, 1fr); justify-content: normal; gap: var(--espaco-16) var(--espaco-12); }
+    .grelha > div { justify-content: flex-end; }
+    .grelha dt { line-height: 1.25; }
 }

@@ -20,6 +20,8 @@ export const cor = {
     relva: '#4f9d55',
     /** Riscas entre o limite do modelo e o das odds. */
     faixa: 'rgb(232 152 94 / .34)',
+    /** Área por baixo de uma linha de gráfico. */
+    area: 'rgb(232 152 94 / .14)',
     /** Linhas do campo. */
     marcacao: 'rgb(244 236 221 / .2)',
 } as const;

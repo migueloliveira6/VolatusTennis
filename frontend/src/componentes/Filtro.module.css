@@ -6,15 +6,19 @@
 .filtro[aria-pressed='true'] { background: var(--cor-acento); border-color: var(--cor-acento); color: var(--cor-tinta); }
 
 .escolha { display: flex; align-items: center; gap: var(--espaco-8); font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
-.escolha select, .escolha input {
-    min-height: 40px;
+.emColuna { display: grid; gap: var(--espaco-4); }
+.controlo {
     min-width: 0;
+    min-height: 40px;
     padding: 0 var(--espaco-12);
     border: 1px solid var(--cor-linha);
     border-radius: var(--canto-controlo);
     background: var(--cor-painel);
     color: var(--cor-texto);
 }
+.controlo::placeholder { color: var(--cor-secundario); }
+.visto { display: flex; align-items: center; gap: var(--espaco-8); min-height: 40px; }
+.visto input { width: 22px; height: 22px; accent-color: var(--cor-acento); }
 
 @media (max-width: 860px) {
     .barra { flex-direction: column; align-items: stretch; gap: var(--espaco-12); }
@@ -22,6 +26,8 @@
     .filtros { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--espaco-16)); padding: 3px var(--espaco-16); scrollbar-width: none; }
     .filtro { flex: none; min-height: 44px; }
     .escolha { justify-content: space-between; }
+    .emColuna { justify-content: normal; }
     /* 16 px evita que o iPhone aumente a página ao tocar no campo */
-    .escolha select, .escolha input { min-height: 44px; font-size: var(--tamanho-texto); }
+    .controlo { min-height: 44px; font-size: var(--tamanho-texto); }
+    .visto { min-height: 44px; }
 }
