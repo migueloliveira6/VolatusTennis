@@ -20,11 +20,13 @@ from typing import Optional
 # Importar função do scraper local
 try:
     from scraper_results import ResultsScraper
+    from player_names import chave_nome
 except Exception:
     # Tentar ajustar import se for executado de outro working dir
     import sys
     sys.path.append(os.path.dirname(__file__))
     from scraper_results import ResultsScraper
+    from player_names import chave_nome
 
 
 PREDICTION_COLUMN_ALIASES = {
@@ -113,16 +115,17 @@ def normalize_prediction_dataframe(df_pred: pd.DataFrame) -> pd.DataFrame:
 
 
 def match_prediction(pred_row: pd.Series, results_df: pd.DataFrame) -> Optional[pd.Series]:
-    p1 = normalize_name(pred_row.get('Jogador 1') or pred_row.get('player1') or '')
-    p2 = normalize_name(pred_row.get('Jogador 2') or pred_row.get('player2') or '')
+    # chave_nome: a previsão usa os nomes da BD (TennisMyLife) e o resultado os do BetExplorer
+    p1 = chave_nome(pred_row.get('Jogador 1') or pred_row.get('player1') or '')
+    p2 = chave_nome(pred_row.get('Jogador 2') or pred_row.get('player2') or '')
     torneio_pred = normalize_name(pred_row.get('Torneio') or pred_row.get('tourney') or '')
 
     if not p1 or not p2:
         return None
 
     for _, res in results_df.iterrows():
-        winner = normalize_name(res.get('winner', ''))
-        loser = normalize_name(res.get('loser', ''))
+        winner = chave_nome(res.get('winner', ''))
+        loser = chave_nome(res.get('loser', ''))
         tourney = normalize_name(res.get('tourney_name', ''))
 
         # verificar se os jogadores coincidem (independente da ordem)
@@ -199,7 +202,7 @@ def compare(pred_file: Optional[str], results_date: datetime, out_dir: str = 'pr
             actual_loser = matched_row.get('loser')
             score = matched_row.get('score')
             tourney = matched_row.get('tourney_name')
-            is_correct = normalize_name(pred.get('Vencedor Previsto', '')) == normalize_name(actual_winner)
+            is_correct = chave_nome(pred.get('Vencedor Previsto', '')) == chave_nome(actual_winner)
             if is_correct:
                 correct += 1
 
@@ -209,7 +212,7 @@ def compare(pred_file: Optional[str], results_date: datetime, out_dir: str = 'pr
                     bets_won += 1
                     odd_vencedor = _safe_float(
                         pred.get('Odd 1')
-                        if normalize_name(pred.get('Jogador 1', '')) == normalize_name(actual_winner)
+                        if chave_nome(pred.get('Jogador 1', '')) == chave_nome(actual_winner)
                         else pred.get('Odd 2')
                     )
                     if odd_vencedor > 0:

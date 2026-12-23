@@ -20,6 +20,7 @@ import re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from name_lookup import apply_name_lookup  # noqa: F401 (usado por outros módulos via engine)
 from betexplorer import BetExplorerClient, converter_nome, url_dia
+from player_names import ResolvedorNomes
 
 # Configuração de logging
 logging.basicConfig(
@@ -338,6 +339,9 @@ class TennisPredicaoAnalyzer:
         self.max_workers = max_workers
         self.calcular_roi = calcular_roi
         self.superficie_detector = SuperficieDetector()
+        # Nomes do BetExplorer -> nomes da BD/modelo ("Auger Aliassime" -> "Auger-Aliassime")
+        builder = getattr(predictor, 'feature_builder', None)
+        self.resolvedor = ResolvedorNomes(builder.players) if builder is not None else None
         logger.info(f"🔮 NeuroTennis iniciado!")
     
     def _filtrar_jogos_validos(self, jogos_dict: Dict) -> List[Tuple[str, Dict]]:
@@ -372,6 +376,8 @@ class TennisPredicaoAnalyzer:
             
             if not all([p1, p2, odd1, odd2]):
                 return None
+            if self.resolvedor is not None:
+                p1, p2 = self.resolvedor.resolver(p1), self.resolvedor.resolver(p2)
             
             superficie = (jogo.get("superficie") if isinstance(jogo, dict) else getattr(jogo, "superficie", None))                 or self.superficie_detector.detectar_superficie(torneio, data)
             nivel = inferir_nivel_torneio(torneio)

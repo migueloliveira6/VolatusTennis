@@ -81,8 +81,11 @@ class TennisPredictor:
 
         print(f"Dados carregados da BD: {len(self.matches)} partidas")
 
-    def preprocess_data(self):
+    def preprocess_data(self, train_from: str | None = None):
         """Uma passagem cronológica: features com o estado antes de cada jogo, depois atualiza o estado.
+
+        Com `train_from` (YYYY-MM-DD), os jogos anteriores só aquecem o estado (ELO, forma, H2H)
+        e não geram linhas de treino.
 
         Devolve um DataFrame com uma linha por jogo (perspetiva aleatória) e guarda em
         `self.swap_features` a perspetiva trocada de cada jogo, usada na avaliação simétrica.
@@ -111,9 +114,10 @@ class TennisPredictor:
         builder = FeatureBuilder()
         rng = np.random.default_rng(42)
         main_rows, swap_rows = [], []
+        inicio_treino = pd.Timestamp(train_from) if train_from else None
 
         for match_idx, row in enumerate(matches.to_dict(orient='records')):
-            if row['training_target']:
+            if row['training_target'] and (inicio_treino is None or row['tourney_date'] >= inicio_treino):
                 context = {
                     'surface': row['surface'],
                     'tourney_level': row['tourney_level'],

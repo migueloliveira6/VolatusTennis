@@ -19,6 +19,10 @@ models/*.pkl
 !models/tennis_surface_elo_model_xgboost.pkl
 !models/tennis_surface_elo_data_xgboost.pkl
 models/manifest.json
+# modelo treinado na BD do TennisMyLife (check_finished_games.py), até ser promovido
+models/tml/
+# Obsidian: estado local da janela
+docs-obsidian/.obsidian/workspace*.json
 # DB SQLite (>100MB) fica fora do git
 /datasets/
 *.db

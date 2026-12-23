@@ -58,22 +58,22 @@ Os avisos diários das previsões chegam pelo canal do Telegram (botão **Telegr
 ## Arquitetura
 
 ```
- ┌────────────── Atualização manual dos dados ──────────────┐
- │                                                           │
- │  TennisAbstract (Sackmann) ── tennis_scraper_2026.py      │
- │        │                                                  │
+ ┌────────────── Dados e treino (GitHub Actions) ────────────┐
+ │  cron-job.org ── repository_dispatch (~21:00 UTC)         │
  │        ▼                                                  │
- │  notebook clean_player_name ── CSV normalizado            │
- │        │                                                  │
+ │  TennisMyLife (CSV ATP, Challenger e qualifying)          │
  │        ▼                                                  │
- │  update_from_csv.py ──► BD SQLite (datasets/*.db)         │
- │                              │                            │
- │                              ▼                            │
- │                     train_model.py ──► models/*.pkl ──► commit
+ │  check_finished_games.py  ── o TML mudou? se não, sai     │
+ │        ▼                                                  │
+ │  BD tennis_tml.db (ELO recalculado) ──► release dados-tml │
+ │        │  ≥ 50 jogos de treino novos                      │
+ │        ▼                                                  │
+ │  train_model.py ──► release modelo-producao               │
+ │                     (usado pelos dois workflows abaixo)   │
  └───────────────────────────────────────────────────────────┘
 
- ┌────────────── Pipeline diária (GitHub Actions) ──────────┐
- │  cron-job.org ── repository_dispatch                      │
+ ┌────────────── Pipeline diária (GitHub Actions) ───────────┐
+ │  cron-job.org ── repository_dispatch (~22:05 UTC)         │
  │        ▼                                                  │
  │  restaura estado do gh-pages (analytics + histórico)      │
  │        ▼                                                  │
@@ -85,11 +85,25 @@ Os avisos diários das previsões chegam pelo canal do Telegram (botão **Telegr
  │        ▼                                                  │
  │  generate_predictions.py · generate_analytics.py          │
  │        ▼                                                  │
+ │  snapshot predicts/history/predictions_<data>.json        │
+ │        ▼                                                  │
  │  deploy de docs/ para o gh-pages ──► volatustennis.me     │
+ └───────────────────────────────────────────────────────────┘
+
+ ┌────────────── Jogos novos (GitHub Actions) ───────────────┐
+ │  cron-job.org ── repository_dispatch (~04:50 UTC)         │
+ │        ▼                                                  │
+ │  check_new_matches.py  (jogos com odds que ainda não      │
+ │        │                estão em predictions.json)        │
+ │        ▼                                                  │
+ │  previsões ──► predictions.json + snapshot do dia         │
+ │        │       + Telegram só com os jogos novos           │
+ │        ▼                                                  │
+ │  commit de predicts/ no gh-pages                          │
  └───────────────────────────────────────────────────────────┘
 ```
 
-A base de dados SQLite tem mais de 100 MB e **não está no git**. O modelo treinado (`models/*.pkl`, cerca de 19 MB) está, e é o que a pipeline diária usa.
+A base de dados SQLite e o modelo em produção **não estão no git**: vivem em duas releases do GitHub, substituídas a cada atualização (`dados-tml` e `modelo-producao`). Os workflows descarregam o modelo da release; o `models/*.pkl` do repositório só é usado se a release não existir.
 
 ## Instalação
 
@@ -125,10 +139,9 @@ Crie um ficheiro `.env` na raiz (não vai para o git):
 
 | Variável | Para quê | Default |
 |---|---|---|
-| `DB_PATH` | BD SQLite com os jogos | `datasets/tennis_data.db` (o `update_from_csv.py` usa `tennis_data_2026_v3.db`) |
+| `DB_PATH` | BD SQLite com os jogos | `datasets/tennis_data.db` (use `datasets/tennis_tml.db`) |
 | `MODEL_PATH` | Pasta dos modelos | `models` |
 | `PREVISOES_PATH` | Pasta dos CSV de previsões e comparações | `previsoes` |
-| `CSV_PATH` | CSV de jogos novos para o `update_from_csv.py` | `datasets/dataset_2026_normalizado_v5.csv` |
 | `NAME_LOOKUP` | Mapeamento de nomes BetExplorer → Sackmann | `notebooks/name_lookup.csv` |
 | `TOKEN_BOT`, `CHAT_ID` | Bot do Telegram (opcional) | — |
 | `PREDICTIONS_JSON_URL` | `predictions.json` publicado (fallback do compare) | — |
@@ -151,27 +164,37 @@ CHAT_ID=o_chat_id
 
 ### Atualizar a base de dados com jogos novos
 
-O Sackmann publica os resultados dos torneios já terminados no TennisAbstract. Depois disso:
-
-1. Acrescentar os links dos torneios a `src/tennisabstract links tourn 26.txt` e o calendário (data e superfície) em `src/tennis_scraper_2026.py`, e correr o scraper.
-2. Normalizar os nomes dos jogadores com o notebook `notebooks/clean_player_name.ipynb`, que gera o CSV normalizado.
-3. Inserir os jogos novos na BD (primeiro em modo de teste):
+Os jogos vêm do [TennisMyLife](https://stats.tennismylife.org/), que publica todos os dias CSVs no formato do Sackmann: ATP, Challengers e qualifying, incluindo os torneios da semana em curso. Um só comando descarrega os ficheiros que mudaram (cache em `datasets/tml/`), reconstrói a BD de 2012 até hoje e calcula o ELO:
 
 ```bash
-python src/update_from_csv.py --dry-run
+python src/build_tml_db.py --dry-run
 ```
 
 ```bash
-python src/update_from_csv.py
+python src/build_tml_db.py
 ```
 
-O script só insere jogos que ainda não existem (mesmo vencedor, perdedor e ronda no mesmo torneio ou data), por isso pode ser corrido várias vezes.
-
-Para recalcular as colunas de ELO da BD (por exemplo, depois de entrarem torneios atrasados), use uma cópia (a BD original não é alterada):
+Para o dia a dia há um verificador que só faz trabalho quando o TennisMyLife tem jogos novos. Corre sozinho no GitHub Actions (ver [Pipeline diária](#pipeline-diária-cicd)), mas também pode ser corrido localmente:
 
 ```bash
-python src/recompute_elo.py --source-db datasets/tennis_data_2026_v3.db --output-db datasets/tennis_data_2026_v4.db
+python src/check_finished_games.py --dry-run
 ```
+
+```bash
+python src/check_finished_games.py
+```
+
+Compara a data de cada ficheiro no TennisMyLife com a versão usada na BD. Sem alterações, termina num segundo. Com alterações, junta os jogos novos à BD (mostra-os por torneio) e, se desde o último treino entraram pelo menos 50 jogos de treino (`--min-novos`), treina o modelo para `models/tml/`. `--sem-treino` só atualiza a BD.
+
+O resultado é `datasets/tennis_tml.db` (cerca de 65 MB, em segundos). A BD é escrita num ficheiro temporário e só substitui a anterior no fim, por isso pode ser corrida sempre que quiser. `--offline` usa só a cache. Os jogadores são identificados pelo ID da ATP; o nome é o mais recente que o TML usa. Os nomes que chegam do BetExplorer são ligados aos da BD por `src/player_names.py` (ignora acentos, hífens, apóstrofos e a ordem dos nomes).
+
+Para trabalhar com a BD da produção sem a reconstruir:
+
+```bash
+gh release download dados-tml --dir datasets --clobber
+```
+
+O caminho antigo (Sackmann + TennisAbstract + `update_from_csv.py` / `daily_update.py`) já não é usado e fica só como referência.
 
 ### Treinar o modelo
 
@@ -179,11 +202,11 @@ python src/recompute_elo.py --source-db datasets/tennis_data_2026_v3.db --output
 python src/train_model.py
 ```
 
-Treina com os jogos de 2000 até ao presente (cerca de 15 minutos). No fim:
+Carrega os jogos desde 2012: 2012 e 2013 só aquecem o estado (ELO, forma, H2H) e o treino usa os jogos de 2014 até ao presente (`--start-year`, `--history-start-year`). No fim:
 - substitui o modelo em `models/`;
 - regista as métricas em `models/manifest.json` e `metrics/metrics_history.csv`.
 
-Depois é só fazer commit dos dois `.pkl` canónicos para a pipeline diária os usar.
+Em produção não é preciso fazer isto à mão: o workflow `update_tml.yml` treina e publica o modelo na release `modelo-producao`.
 
 Opções úteis:
 
@@ -285,11 +308,17 @@ Estes valores são configuráveis no `.env`.
 
 ## Pipeline diária (CI/CD)
 
+Antes das previsões (~21:00 UTC) corre `.github/workflows/update_tml.yml`, disparado pelo cron-job.org com o `event_type` `update-tml-db` (também pode ser corrido à mão em *Actions*, com a opção de forçar o treino):
+
+1. Descarrega a BD da release `dados-tml` e o modelo da release `modelo-producao` (os CSV do TennisMyLife ficam em cache do Actions).
+2. Corre `check_finished_games.py`: se o TennisMyLife mudou, junta os jogos novos à BD e publica-a de novo na release.
+3. Se entraram pelo menos 50 jogos de treino novos desde o último treino, treina o modelo e substitui-o na release `modelo-producao`, que passa logo a ser o modelo do site e do Telegram.
+
 O workflow `.github/workflows/predictions.yml` corre todos os dias. É disparado pelo [cron-job.org](https://cron-job.org) através de um `repository_dispatch` (`run-daily-predictions`).
 
 1. Restaura do branch `gh-pages` o estado acumulado: `docs/analytics/*.json` (estatísticas e histórico) e os snapshots `docs/predicts/history/`.
 2. **Compara** as previsões de ontem (snapshot do dia) com os resultados reais.
-3. **Faz scraping** dos jogos e odds de amanhã no BetExplorer, **gera as previsões** com o modelo em `models/` e **envia-as para o Telegram**.
+3. Descarrega o modelo da release `modelo-producao`, **faz scraping** dos jogos e odds de amanhã no BetExplorer, **gera as previsões** e **envia-as para o Telegram**.
 4. Gera `docs/predicts/predictions.json` e atualiza as estatísticas e o `track_record.json`.
 5. Guarda o snapshot do dia e publica `docs/` no `gh-pages`, que serve [volatustennis.me](https://volatustennis.me).
 
@@ -360,9 +389,12 @@ VolatusTennis/
 │   ├── elo_calculator.py       # ELO com K dinâmico
 │   ├── match_policy.py         # walkovers, abandonos, exibições, ordem das rondas
 │   ├── db.py                   # acesso à BD SQLite
-│   ├── update_from_csv.py      # inserir jogos novos na BD
+│   ├── build_tml_db.py         # construir/atualizar a BD a partir do TennisMyLife
+│   ├── tml_data.py             # descarregar e converter os CSV do TennisMyLife
+│   ├── check_finished_games.py # jogos novos do TennisMyLife → BD → treino
+│   ├── player_names.py         # ligar nomes do BetExplorer aos da BD
+│   ├── update_from_csv.py      # caminho antigo (Sackmann), já não usado
 │   ├── recompute_elo.py        # recalcular o ELO numa cópia da BD
-│   ├── tennis_scraper_2026.py  # scraping TennisAbstract
 │   ├── compare_predictions_results.py
 │   ├── generate_predictions.py
 │   ├── generate_analytics.py
@@ -403,7 +435,8 @@ O código, os comentários e as colunas de dados estão em português; mantenha 
 
 ## Agradecimentos e contacto
 
-- [Jeff Sackmann / tennis_atp](https://github.com/JeffSackmann/tennis_atp) e [Tennis Abstract](https://www.tennisabstract.com/): dados históricos ATP
+- [TennisMyLife](https://stats.tennismylife.org/): jogos ATP, Challenger e qualifying. Os dados são para uso pessoal, educativo e **não comercial**; o VolatusTennis não tem fins comerciais
+- [Jeff Sackmann / tennis_atp](https://github.com/JeffSackmann/tennis_atp) e [Tennis Abstract](https://www.tennisabstract.com/): formato dos dados e histórico usado nas versões anteriores
 - [BetExplorer](https://www.betexplorer.com/tennis/): jogos, odds e resultados do dia (até 11/2026 o TennisExplorer, que fecha a 16/12/2026)
 - [XGBoost](https://xgboost.readthedocs.io/), [Optuna](https://optuna.org/), [scikit-learn](https://scikit-learn.org/), [Chart.js](https://www.chartjs.org/)
 

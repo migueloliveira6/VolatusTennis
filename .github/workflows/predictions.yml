@@ -94,6 +94,18 @@ jobs:
           fi
           echo " Comparação concluída"
 
+      - name: Descarregar o modelo de produção (release modelo-producao)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DIR="${MODEL_PATH:-models}"
+          mkdir -p "$DIR"
+          if gh release download modelo-producao --pattern 'tennis_surface_elo_*_xgboost.pkl' --dir "$DIR" --clobber; then
+            echo "Modelo da release modelo-producao"
+          else
+            echo "::warning::Sem release modelo-producao: a usar o modelo guardado no repositório"
+          fi
+
       - name: Run scraping
         run: python src/engine.py
 
