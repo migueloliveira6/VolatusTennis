@@ -118,7 +118,8 @@ def _parciais(td) -> List[Tuple[str, str]]:
         return []
     for sup in td.find_all("sup"):
         sup.replace_with(f"({sup.get_text(strip=True)})")
-    texto = td.get_text("", strip=True).strip("()")
+    # só os parênteses de fora: o último set pode acabar em tie-break, "7:6(4)"
+    texto = td.get_text("", strip=True).removeprefix("(").removesuffix(")")
     sets = []
     for parte in texto.split(","):
         if ":" in parte:

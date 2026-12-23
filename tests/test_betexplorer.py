@@ -163,6 +163,11 @@ def test_results_winner_score_and_walkovers():
     assert set(df['date']) == {'2026-11-15'}
 
 
+def test_tiebreak_in_the_last_set_keeps_its_closing_bracket():
+    celula = bx.BeautifulSoup('<td>(6:3, 7:6<sup>4</sup>)</td>', 'lxml').td
+    assert bx._parciais(celula) == [('6', '3'), ('7', '6(4)')]
+
+
 # --- Ritmo dos pedidos e recusas -------------------------------------------------------------
 
 class Relogio:
