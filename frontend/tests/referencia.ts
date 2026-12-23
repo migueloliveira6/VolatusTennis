@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import type { PrevisaoAvaliada, PrevisaoJson, StatusJson } from '../src/dados/tipos';
+import type { Piso, PrevisaoAvaliada, PrevisaoJson, StatusJson } from '../src/dados/tipos';
 import type { FiltroHistorico } from '../src/regras/historico';
 
 const ler = (caminho: string) => readFileSync(new URL(caminho, import.meta.url));
@@ -32,10 +32,19 @@ export interface CasoHistorico {
     calibracao: { rotulos: string[]; series: [(number | null)[], (number | null)[]] };
 }
 
+interface Grafico { rotulos: string[]; series: { nome: string; valores: (number | null)[] }[] }
+
 /** O que o site antigo mostra com os dados congelados (gerado por scripts/esperado.mjs). */
 export const esperado = json<{
     previsoes: Record<string, PrevisoesEsperadas | { semJogos: { titulo: string; texto: string } }>;
     historico: { torneios: string[]; superficies: string[]; casos: CasoHistorico[] };
+    estatisticas: {
+        kpis: Record<'accuracy' | 'total-preds' | 'correct' | 'wrong', string>;
+        porMes: Grafico;
+        porFaixa: Grafico;
+        top10: Record<Piso, { nome: string; elo: string; largura: number }[]>;
+        elo: Grafico;
+    };
 }>('./esperado.json');
 
 export const DIAS_COM_JOGOS = ['2026-06-22', '2026-10-20', '2026-12-16'] as const;

@@ -1,4 +1,4 @@
-import type { Chart, ChartOptions, Plugin } from 'chart.js';
+import type { Chart, ChartOptions, Plugin, PointElement } from 'chart.js';
 import { useEffect, useRef } from 'react';
 import { Line } from 'react-chartjs-2';
 import { cor } from '../tokens';
@@ -17,8 +17,10 @@ export interface Serie {
 interface Props {
     rotulos: string[];
     series: Serie[];
-    /** Texto de um valor, no eixo e na dica. */
-    formato: (valor: number) => string;
+    /** Datas dos pontos (AAAA-MM-DD). Com elas, o eixo é o tempo e as marcas são os anos. */
+    datas?: string[];
+    /** Texto de um valor, na dica e, sem `formatoEixo`, também no eixo. */
+    formato: (valor: number, indice: number) => string;
     formatoEixo?: (valor: number) => string;
     /** Título da dica; por omissão, o rótulo do eixo. */
     titulos?: string[];
@@ -29,7 +31,27 @@ interface Props {
     min?: number;
     max?: number;
     altura?: 'normal' | 'media' | 'alta';
-    marcasX?: number;
+}
+
+type Ponto = number | null | { x: number; y: number };
+
+const MARCAS = 9;
+
+/** Eixo proporcional ao tempo, com o ano escrito no dia 1 de janeiro. */
+function eixoDosAnos(datas: string[]) {
+    const [primeira, ultima] = [datas[0]!, datas.at(-1)!];
+    const [de, ate] = [Number(primeira.slice(0, 4)) + 1, Number(ultima.slice(0, 4))];
+    const passo = Math.max(1, Math.ceil((ate - de + 1) / MARCAS));
+    const anos = Array.from({ length: Math.max(0, Math.floor((ate - de) / passo) + 1) }, (_, i) => ate - i * passo).reverse();
+    return {
+        ...eixo,
+        type: 'linear' as const,
+        min: Date.parse(primeira),
+        max: Date.parse(ultima),
+        grid: { display: false },
+        ticks: { ...eixo.ticks, callback: (v: string | number) => String(new Date(Number(v)).getUTCFullYear()) },
+        afterBuildTicks: (escala: { ticks: { value: number }[] }) => { escala.ticks = anos.map(ano => ({ value: Date.UTC(ano, 0, 1) })); },
+    };
 }
 
 const ENTRELINHA = 18;
@@ -40,7 +62,7 @@ const nomesNoFim: Plugin<'line'> = {
     afterDatasetsDraw(grafico) {
         const { ctx, chartArea, data } = grafico;
         const nomes = data.datasets.flatMap((serie, i) => {
-            const ultimo = grafico.getDatasetMeta(i).data.filter((_, k) => serie.data[k] !== null).at(-1);
+            const ultimo = grafico.getDatasetMeta(i).data.filter(p => !(p as PointElement).skip).at(-1);
             return ultimo ? [{ texto: serie.label!.split(' ').at(-1)!, y: ultimo.y, cor: serie.borderColor as string }] : [];
         }).sort((a, b) => a.y - b.y);
         // afasta os que ficariam em cima uns dos outros, sem sair por baixo
@@ -72,8 +94,8 @@ const guia: Plugin<'line'> = {
 };
 
 export function GraficoLinha(props: Props) {
-    const { rotulos, series, formato, formatoEixo = formato, titulos = rotulos, descricao, nomesNaPonta = false, min, max, altura = 'normal', marcasX = 12 } = props;
-    const grafico = useRef<Chart<'line', (number | null)[]>>(null);
+    const { rotulos, series, datas, formato, formatoEixo = v => formato(v, 0), titulos = rotulos, descricao, nomesNaPonta = false, min, max, altura = 'normal' } = props;
+    const grafico = useRef<Chart<'line', Ponto[]>>(null);
     // o canvas não se redesenha sozinho quando a letra acaba de carregar
     useEffect(() => { document.fonts.ready.then(() => grafico.current?.update()); }, []);
 
@@ -84,7 +106,7 @@ export function GraficoLinha(props: Props) {
         layout: { padding: { right: nomesNaPonta ? ESPACO_NOMES : 0, top: 6 } },
         interaction: { mode: 'index', intersect: false },
         scales: {
-            x: { ...eixo, grid: { display: false }, ticks: { ...eixo.ticks, maxTicksLimit: marcasX } },
+            x: datas ? eixoDosAnos(datas) : { ...eixo, grid: { display: false }, ticks: { ...eixo.ticks, maxTicksLimit: 12 } },
             y: { ...eixo, min, max, border: { display: false }, grid: { color: cor.linhaSuave }, ticks: { ...eixo.ticks, maxTicksLimit: 6, callback: v => formatoEixo(Number(v)) } },
         },
         plugins: {
@@ -94,7 +116,7 @@ export function GraficoLinha(props: Props) {
                 itemSort: (a, b) => (b.parsed.y ?? 0) - (a.parsed.y ?? 0),
                 callbacks: {
                     title: ([item]) => (item ? titulos[item.dataIndex] : ''),
-                    label: item => (item.parsed.y === null ? '' : unica ? formato(item.parsed.y) : `${item.dataset.label}: ${formato(item.parsed.y)}`),
+                    label: ({ parsed: { y }, dataIndex, dataset }) => (y === null ? '' : unica ? formato(y, dataIndex) : `${dataset.label}: ${formato(y, dataIndex)}`),
                 },
             },
         },
@@ -103,7 +125,7 @@ export function GraficoLinha(props: Props) {
         const c = s.cor ?? cor.acento;
         return {
             label: s.nome,
-            data: s.valores,
+            data: datas ? s.valores.map((y, i): Ponto => ({ x: Date.parse(datas[i]!), y: y ?? NaN })) : s.valores,
             borderColor: c,
             borderWidth: 2,
             backgroundColor: cor.area,
