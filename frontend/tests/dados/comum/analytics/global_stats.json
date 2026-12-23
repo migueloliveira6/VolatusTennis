@@ -1,0 +1,18 @@
+{
+  "total_predictions": 2259,
+  "correct": 1458,
+  "wrong": 801,
+  "accuracy": 64.54,
+  "bet_bets": 698,
+  "bet_wins": 410,
+  "bet_losses": 288,
+  "bet_stake_total": 152.242,
+  "bet_return_total": 154.402,
+  "bet_profit_total": 2.16,
+  "bet_accuracy": 58.74,
+  "bet_roi": 1.42,
+  "comparison_file": "comparacao_previsoes_2026-12-12.csv",
+  "comparison_date": "2026-12-12",
+  "runs_processed": 226,
+  "last_updated": "2026-12-13 22:06:39"
+}
