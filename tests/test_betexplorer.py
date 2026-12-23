@@ -1,9 +1,13 @@
 """Leitura das páginas do BetExplorer (estrutura real de 24/11/2026, reduzida)."""
-from datetime import date
+import json
+from datetime import date, datetime
 
 import pandas as pd
+import pytest
+import requests
 
 import betexplorer as bx
+import engine
 from engine import NeuroTennis, inferir_nivel_torneio
 from scraper_results import ResultsScraper
 
@@ -157,3 +161,191 @@ def test_results_winner_score_and_walkovers():
     ]
     assert set(df['tourney_name']) == {'Finals - Turin'} and set(df['surface']) == {'Hard'}
     assert set(df['date']) == {'2026-11-15'}
+
+
+# --- Ritmo dos pedidos e recusas -------------------------------------------------------------
+
+class Relogio:
+    """Substitui o time do módulo: as esperas ficam registadas e não demoram."""
+    def __init__(self):
+        self.agora, self.esperas = 1000.0, []
+
+    def monotonic(self):
+        return self.agora
+
+    def sleep(self, segundos):
+        self.esperas.append(segundos)
+        self.agora += segundos
+
+
+class SessaoFalsa:
+    """Responde a cada pedido com o próximo item: código, (código, cabeçalhos), HTML ou exceção."""
+    def __init__(self, *respostas):
+        self.respostas, self.pedidos = list(respostas), []
+
+    def get(self, url, timeout=None):
+        self.pedidos.append(url)
+        item = self.respostas.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        codigo, cabecalhos = item if isinstance(item, tuple) else (item, {})
+        r = requests.Response()
+        r.url, r.headers = url, requests.structures.CaseInsensitiveDict(cabecalhos)
+        r.status_code = codigo if isinstance(codigo, int) else 200
+        r._content = b'' if isinstance(codigo, int) else codigo.encode('utf-8')
+        return r
+
+    def close(self):
+        pass
+
+
+@pytest.fixture
+def relogio(monkeypatch):
+    r = Relogio()
+    monkeypatch.setattr(bx, 'time', r, raising=False)
+    return r
+
+
+def _cliente(*respostas):
+    cliente = bx.BetExplorerClient(lookup_path='nao_existe.csv')
+    cliente.session = SessaoFalsa(*respostas)
+    return cliente
+
+
+def test_requests_are_spaced(relogio):
+    cliente = _cliente('a', 'b', 'c')
+    assert cliente.html('u1') == 'a'
+    assert relogio.esperas == []                       # o primeiro pedido não espera
+    cliente.html('u2')
+    assert relogio.esperas == [bx.PAUSA]
+    relogio.agora += 60                                # já passou tempo suficiente
+    cliente.html('u3')
+    assert relogio.esperas == [bx.PAUSA]
+
+
+def test_refused_request_is_retried_after_waiting(relogio):
+    cliente = _cliente(429, 503, PAGINA_DIA)
+    assert len(cliente.jogos_do_dia(date(2026, 11, 25))) == 2
+    assert relogio.esperas == list(bx.ESPERAS[:2])
+
+
+def test_network_failure_is_retried(relogio):
+    assert _cliente(requests.ConnectionError('sem rede'), 'ok').html('u') == 'ok'
+
+
+@pytest.mark.parametrize('pedido, esperado', [
+    ('45', 45), ('5', None),   # None: a nossa espera, que é maior
+    ('Wed, 21 Oct 2026 07:28:00 GMT', None),
+])
+def test_retry_after_header_is_respected(relogio, pedido, esperado):
+    _cliente((429, {'Retry-After': pedido}), 'ok').html('u')
+    assert relogio.esperas == [esperado or bx.ESPERAS[0]]
+
+
+def test_too_long_retry_after_gives_up_without_waiting(relogio):
+    cliente = _cliente((429, {'Retry-After': '86400'}))
+    with pytest.raises(bx.BetExplorerIndisponivel):
+        cliente.html('u')
+    assert relogio.esperas == []
+
+
+def test_gives_up_after_the_last_retry_and_stops_asking(relogio):
+    cliente = _cliente(*[429] * (len(bx.ESPERAS) + 1))
+    with pytest.raises(bx.BetExplorerIndisponivel, match='429'):
+        cliente.html('u')
+    pedidos, esperas = len(cliente.session.pedidos), list(relogio.esperas)
+    assert esperas == list(bx.ESPERAS)
+    with pytest.raises(bx.BetExplorerIndisponivel):    # não insiste nos jogos seguintes
+        cliente.html('outro')
+    assert (len(cliente.session.pedidos), relogio.esperas) == (pedidos, esperas)
+
+
+def test_page_without_the_match_table_is_not_an_empty_day(relogio):
+    with pytest.raises(bx.BetExplorerIndisponivel):
+        _cliente('<html><body>Verify you are human</body></html>').jogos_do_dia(date(2026, 11, 25))
+
+
+def test_engine_does_not_report_a_refused_list_as_no_matches(relogio):
+    for recusa in ([429] * (len(bx.ESPERAS) + 1), [403]):
+        with pytest.raises(bx.BetExplorerIndisponivel):
+            NeuroTennis(cliente=_cliente(*recusa)).extrair_jogos_agrupados_por_torneio(data_alvo=date(2026, 11, 25))
+
+
+def test_unexpected_error_reading_the_list_is_not_an_empty_day(relogio, monkeypatch):
+    monkeypatch.setattr(bx, 'ler_lista', lambda html, dia: 1 / 0)
+    with pytest.raises(bx.BetExplorerIndisponivel, match='division'):
+        _cliente(PAGINA_DIA).jogos_do_dia(date(2026, 11, 25))
+
+
+def test_day_without_atp_matches_is_still_empty(relogio):
+    jogos = NeuroTennis(cliente=_cliente(PAGINA_DIA)).extrair_jogos_agrupados_por_torneio(data_alvo=date(2026, 12, 25))
+    assert jogos == {}
+
+
+def test_matches_read_before_a_refusal_are_kept(relogio):
+    recusa = [429] * (len(bx.ESPERAS) + 1)
+    cliente = _cliente(PAGINA_DIA, _pagina_jogo('Sinner Jannik', 'Alcaraz Carlos'), *recusa)
+    jogos = NeuroTennis(cliente=cliente).extrair_jogos_agrupados_por_torneio(data_alvo=date(2026, 11, 25))
+    assert [(j.player1, j.player2) for js in jogos.values() for j in js] == [('Jannik Sinner', 'Carlos Alcaraz')]
+
+
+def test_refusal_before_any_name_is_read_is_unavailable(relogio):
+    cliente = _cliente(PAGINA_DIA, *[429] * (len(bx.ESPERAS) + 1))
+    with pytest.raises(bx.BetExplorerIndisponivel):
+        NeuroTennis(cliente=cliente).extrair_jogos_agrupados_por_torneio(data_alvo=date(2026, 11, 25))
+
+
+def test_missing_match_page_only_loses_that_name(relogio):
+    cliente = _cliente(PAGINA_DIA, 404, _pagina_jogo('Machac Tomas', 'Fils Arthur'))
+    jogos = NeuroTennis(cliente=cliente).extrair_jogos_agrupados_por_torneio(data_alvo=date(2026, 11, 25))
+    assert [j.player1 for js in jogos.values() for j in js] == ['Unknown', 'Tomas Machac']
+
+
+def test_refused_results_are_empty_and_logged_as_a_refusal(relogio, caplog):
+    df = ResultsScraper(cliente=_cliente(*[429] * (len(bx.ESPERAS) + 1))).scrape_results(
+        pd.Timestamp('2026-11-15').to_pydatetime())
+    assert df.empty and '429' in caplog.text
+
+
+# --- O que o engine diz quando não há jogos e quando não os conseguiu ler ----------------------
+
+class ScraperFalso:
+    def __init__(self, resultado):
+        self.resultado = resultado
+
+    def extrair_jogos_agrupados_por_torneio(self, dias_offset=1, data_alvo=None):
+        if isinstance(self.resultado, Exception):
+            raise self.resultado
+        return self.resultado
+
+
+@pytest.fixture
+def saida(monkeypatch, tmp_path):
+    """Sem Telegram real: as mensagens ficam numa lista e o estado do site vai para tmp_path."""
+    enviados, status = [], tmp_path / 'status.json'
+    monkeypatch.setattr(engine, 'enviar_telegram', lambda msg, *a: enviados.append(msg) or True)
+    monkeypatch.setattr(engine, 'SITE_STATUS_PATH', str(status))
+    return enviados, lambda: json.loads(status.read_text(encoding='utf-8'))
+
+
+def test_no_matches_message_only_when_the_list_was_read(saida):
+    enviados, status = saida
+    assert engine.procurar_jogos(ScraperFalso({}), datetime(2026, 12, 24)) == {}
+    assert enviados == ['Não há jogos de ténis disponíveis para 24/12/2026.']
+    assert status() == {'status': 'no_matches', 'message': enviados[0], 'date': '2026-12-24'}
+
+
+def test_refused_list_says_it_could_not_be_read(saida):
+    enviados, status = saida
+    recusa = bx.BetExplorerIndisponivel('429')
+    assert engine.procurar_jogos(ScraperFalso(recusa), datetime(2026, 12, 24)) == {}
+    assert enviados == ['Não foi possível obter os jogos de 24/12/2026. '
+                        'As previsões ficam disponíveis assim que a informação voltar.']
+    assert status() == {'status': 'unavailable', 'message': enviados[0], 'date': '2026-12-24'}
+
+
+def test_matches_found_send_nothing_yet(saida):
+    enviados, _ = saida
+    jogos = {'Rome': ['jogo']}
+    assert engine.procurar_jogos(ScraperFalso(jogos), datetime(2026, 12, 24)) == jogos
+    assert enviados == []

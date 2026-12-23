@@ -321,7 +321,7 @@ O workflow `.github/workflows/predictions.yml` corre todos os dias. É disparado
 
 1. Restaura do branch `gh-pages` o estado acumulado: `docs/analytics/*.json` (estatísticas e histórico) e os snapshots `docs/predicts/history/`.
 2. **Compara** as previsões de ontem (snapshot do dia) com os resultados reais.
-3. Descarrega o modelo da release `modelo-producao`, **faz scraping** dos jogos e odds de amanhã no BetExplorer, **gera as previsões** e **envia-as para o Telegram**.
+3. Descarrega o modelo da release `modelo-producao`, **faz scraping** dos jogos e odds de amanhã no BetExplorer, **gera as previsões** e **envia-as para o Telegram**. Se o BetExplorer recusar os pedidos (erro 429), espera e tenta de novo; se continuar sem responder, o Telegram e o site dizem que não foi possível obter os jogos, em vez de dizerem que não há.
 4. Gera `docs/predicts/predictions.json` e atualiza as estatísticas e o `track_record.json`.
 5. Guarda o snapshot do dia e atualiza o Top 10 e a evolução do ELO.
 6. Compila o site (`frontend/`) e publica tudo no `gh-pages`, que serve [volatustennis.me](https://volatustennis.me). Se a compilação falhar, as previsões são publicadas na mesma e o site fica na versão anterior.

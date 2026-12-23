@@ -21,11 +21,12 @@ if os.path.exists(STATUS_PATH):
     with open(STATUS_PATH, encoding="utf-8") as status_file:
         status_atual = json.load(status_file)
 
-if status_atual and status_atual.get("status") == "no_matches":
+# no_matches: não há jogos; unavailable: o engine não conseguiu ler os jogos
+if status_atual and status_atual.get("status") in ("no_matches", "unavailable"):
     output_json_path = os.path.join(DOCS_DATA_DIR, "predictions.json")
     with open(output_json_path, "w", encoding="utf-8") as output_file:
         json.dump([], output_file)
-    print(f"⚠️ Estado sem jogos preservado. Site atualizado: {output_json_path}")
+    print(f"⚠️ Estado '{status_atual['status']}' preservado. Site atualizado: {output_json_path}")
     raise SystemExit(0)
 
 # === 1️⃣ Localizar o CSV mais recente de previsões ===

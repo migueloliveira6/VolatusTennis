@@ -83,6 +83,8 @@ Probabilities are calibrated (Platt or isotonic, chosen on a temporal calibratio
 - A day page also lists neighbouring days, so rows are filtered by `data-dt` (server time, CET).
 - Live scores are filled in by JS, so a match counts as `iniciado` once its scheduled time has passed.
 - Walkovers and cancelled matches are not results; retirements are.
+- `BetExplorerClient` spaces requests (`PAUSA`) and retries 429/5xx/network errors after `ESPERAS`; when it gives up, later requests fail at once. BetExplorer answered 429 to the first GitHub run (23/12/2026).
+- **Unreadable is not the same as empty.** `BetExplorerIndisponivel` means the list could not be read; an empty result means there are no matches. `engine.procurar_jogos` turns the first into `status: "unavailable"` ("Não foi possível obter os jogos…" on Telegram and on the site) and only the second into `no_matches`. Both publish an empty list, and `check_new_matches.py` fills it in if a later attempt works.
 
 **Evaluation loop**: `compare_predictions_results.py` matches predictions to actual results by normalized player names and writes `previsoes/comparacao_previsoes_YYYY-MM-DD.csv`. Columns: `Matched`, `Correct`, odds, `Superfície`, stake and bet profit. `generate_analytics.py` merges it into the cumulative `docs/analytics/*.json`. `analytics_state.json` records which comparisons were already counted, so it doesn't double-count. It also appends one row per evaluated prediction to `docs/analytics/track_record.json` (via `src/track_record.py`, idempotent per date+players). That file feeds the "Histórico" tab: filters, KPIs, bankroll curve from the suggested stakes, calibration chart and a paginated table. Like the other analytics JSONs, its live copy is persisted on `gh-pages`.
 
