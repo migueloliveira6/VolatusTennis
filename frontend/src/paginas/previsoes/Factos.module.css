@@ -1,0 +1,9 @@
+.factos { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: var(--espaco-12) var(--espaco-24); }
+.quatro { grid-template-columns: repeat(4, auto); }
+.factos dt { font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
+.factos dd { font-size: var(--tamanho-nome); font-weight: 600; line-height: 1.3; }
+.ganho { color: var(--cor-ganho); }
+.perda { color: var(--cor-perda); }
+.nota { max-width: 75ch; margin-top: var(--espaco-12); color: var(--cor-secundario); }
+
+@media (max-width: 860px) { .factos { grid-template-columns: 1fr 1fr; justify-content: normal; } }

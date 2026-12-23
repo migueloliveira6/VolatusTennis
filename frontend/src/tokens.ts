@@ -18,6 +18,10 @@ export const cor = {
     pisoRapido: '#5f9be0',
     terra: '#b8432c',
     relva: '#4f9d55',
+    /** Riscas entre o limite do modelo e o das odds. */
+    faixa: 'rgb(232 152 94 / .34)',
+    /** Linhas do campo. */
+    marcacao: 'rgb(244 236 221 / .2)',
 } as const;
 
 /** Séries dos gráficos, sempre por esta ordem. */
@@ -51,7 +55,7 @@ export const espaco = {
     4: '4px', 8: '8px', 12: '12px', 16: '16px', 24: '24px', 32: '32px', 40: '40px', 56: '56px',
 } as const;
 
-export const altura = { barraInferior: '62px' } as const;
+export const altura = { barraInferior: '62px', campo: '60px' } as const;
 
 export const canto = { barra: '4px', controlo: '6px', painel: '10px' } as const;
 

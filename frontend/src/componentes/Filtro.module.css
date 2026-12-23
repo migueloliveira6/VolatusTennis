@@ -1,0 +1,27 @@
+.barra { display: flex; align-items: center; gap: var(--espaco-16); }
+.filtros { display: flex; flex-wrap: wrap; flex: 1; gap: var(--espaco-8); min-width: 0; }
+.filtro { min-height: 40px; padding: 0 var(--espaco-12); border: 1px solid var(--cor-linha); border-radius: var(--canto-controlo); font-size: var(--tamanho-apoio); font-weight: 600; white-space: nowrap; }
+.filtro small { font-size: 1em; font-weight: 400; }
+.filtro:hover { border-color: var(--cor-acento); }
+.filtro[aria-pressed='true'] { background: var(--cor-acento); border-color: var(--cor-acento); color: var(--cor-tinta); }
+
+.escolha { display: flex; align-items: center; gap: var(--espaco-8); font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
+.escolha select, .escolha input {
+    min-height: 40px;
+    min-width: 0;
+    padding: 0 var(--espaco-12);
+    border: 1px solid var(--cor-linha);
+    border-radius: var(--canto-controlo);
+    background: var(--cor-painel);
+    color: var(--cor-texto);
+}
+
+@media (max-width: 860px) {
+    .barra { flex-direction: column; align-items: stretch; gap: var(--espaco-12); }
+    /* os filtros rolam para o lado e chegam à borda do ecrã */
+    .filtros { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--espaco-16)); padding: 3px var(--espaco-16); scrollbar-width: none; }
+    .filtro { flex: none; min-height: 44px; }
+    .escolha { justify-content: space-between; }
+    /* 16 px evita que o iPhone aumente a página ao tocar no campo */
+    .escolha select, .escolha input { min-height: 44px; font-size: var(--tamanho-texto); }
+}

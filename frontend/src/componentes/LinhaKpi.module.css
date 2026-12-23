@@ -1,0 +1,11 @@
+.kpis { display: flex; flex-wrap: wrap; gap: var(--espaco-16) var(--espaco-32); }
+.kpis > div { display: flex; flex-direction: column-reverse; }
+.kpis dt { font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
+.kpis dd { font-family: var(--letra-titulo); font-size: var(--tamanho-kpi); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.ganho { color: var(--cor-ganho); }
+.perda { color: var(--cor-perda); }
+
+@media (max-width: 860px) {
+    .kpis { width: 100%; justify-content: space-between; gap: var(--espaco-12); }
+    .kpis dd { font-size: var(--tamanho-seccao); }
+}

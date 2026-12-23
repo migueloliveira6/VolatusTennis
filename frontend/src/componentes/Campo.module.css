@@ -1,0 +1,17 @@
+.campo { position: absolute; inset: 0; overflow: hidden; background: var(--cor-elevado); }
+.campo > * { position: absolute; inset-block: 0; }
+.zona { background: var(--cor-zona); }
+.faixa { background: repeating-linear-gradient(135deg, var(--cor-faixa) 0 3px, transparent 3px 9px); }
+.rede { width: 3px; transform: translateX(-50%); background: var(--cor-acento); }
+.linha .rede { width: 2px; }
+.campo > .marcacoes { inset: 22px; border: 1.5px solid var(--cor-marcacao); }
+.marcacoes::before { content: ''; position: absolute; inset: 14px 0; border-block: 1.5px solid var(--cor-marcacao); }
+
+/* no telemóvel o campo é uma faixa por baixo dos nomes, para a rede nunca os cortar */
+@media (max-width: 860px) {
+    .campo { inset: auto 0 0; height: var(--altura-campo); }
+    .linha { height: var(--espaco-12); background: var(--cor-linha-suave); }
+    .linha .rede { width: 3px; }
+    .campo > .marcacoes { inset: 8px; }
+    .marcacoes::before { inset: 7px 0; }
+}

@@ -1,0 +1,39 @@
+.jogo { margin-bottom: var(--espaco-8); border-radius: var(--canto-controlo); overflow: hidden; background: var(--cor-painel); content-visibility: auto; contain-intrinsic-size: auto 62px; }
+.torneio { display: flex; align-items: center; gap: var(--espaco-8); padding: var(--espaco-8) var(--espaco-16); font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
+.linha { display: grid; grid-template-columns: minmax(0, 1fr) 150px 24px; align-items: center; gap: var(--espaco-24); width: 100%; padding-right: var(--espaco-16); }
+.linha:hover { background: var(--cor-elevado); }
+.linha:focus-visible { outline-offset: -3px; }
+
+.mini { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 62px; }
+.lado { position: relative; display: flex; align-items: center; gap: var(--espaco-12); min-width: 0; padding: var(--espaco-8) var(--espaco-16); color: var(--cor-apagado); }
+.lado + .lado { flex-direction: row-reverse; text-align: right; }
+.nome { display: flex; align-items: center; gap: var(--espaco-8); font-size: var(--tamanho-nome); line-height: 1.15; }
+.odd { font-size: var(--tamanho-apoio); font-variant-numeric: tabular-nums; }
+/* a percentagem fica encostada ao nome, para nunca cair na zona do outro jogador */
+.prob { order: -1; min-width: 82px; font-family: var(--letra-titulo); font-size: var(--tamanho-numero); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.vencedor { color: var(--cor-texto); }
+.vencedor .nome { font-weight: 600; }
+.vencedor .prob { color: var(--cor-acento); }
+
+.aposta { font-size: var(--tamanho-apoio); line-height: 1.25; color: var(--cor-secundario); }
+.aposta b { display: block; font-size: var(--tamanho-nome); font-weight: 600; color: var(--cor-acento); }
+.seta { transition: transform .2s; }
+.linha[aria-expanded='true'] .seta { transform: rotate(180deg); }
+.detalhe { padding: var(--espaco-16) var(--espaco-24); border-top: 1px solid var(--cor-linha-suave); }
+.rotuloOdd { display: none; }
+
+@media (max-width: 860px) {
+    .jogo { contain-intrinsic-size: auto 150px; }
+    .linha { grid-template-columns: minmax(0, 1fr) 24px; gap: 0 var(--espaco-12); padding: 0 0 var(--espaco-12); }
+    .linha:hover { background: none; }
+    .mini { grid-column: 1 / -1; padding-bottom: var(--espaco-12); }
+    .lado, .lado + .lado { flex-direction: column; justify-content: space-between; align-items: flex-start; gap: var(--espaco-4); padding: var(--espaco-12); }
+    .lado + .lado { align-items: flex-end; }
+    .nome { align-items: flex-start; }
+    .prob { order: 2; min-width: 0; }
+    .odd { order: 3; }
+    .rotuloOdd { display: inline; }
+    .aposta { display: flex; align-items: baseline; gap: var(--espaco-8); padding: var(--espaco-12) 0 0 var(--espaco-12); }
+    .seta { align-self: end; }
+    .detalhe { padding: var(--espaco-16) var(--espaco-12); }
+}
