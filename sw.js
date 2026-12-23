@@ -1,94 +1,103 @@
 /* VolatusTennis: service worker (app instalável e funcionamento offline).
  *
- * - Estrutura do site (HTML, CSS, JS, fonte, ícones, Chart.js): cache primeiro, com versão.
+ * - Casca do site (HTML, CSS, JS, letras, ícones): cache primeiro, com versão.
  * - Dados (*.json de predicts/, analytics/, data/): rede primeiro, para as previsões nunca
  *   virem da cache havendo ligação; a cache só serve de reserva offline.
  * - Navegação: rede primeiro, com o index.html em cache como reserva offline.
  *
- * Ao alterar css/styles.css ou js/app.js: subir o ?v= no index.html e aqui em SHELL,
- * e subir VERSION. A página mostra "Há uma versão nova" quando o service worker novo
- * fica à espera.
+ * A versão e a lista da casca são preenchidas ao compilar (vite/sw.ts): não há nada para subir à mão.
  */
-const VERSION = 'v5';
-const SHELL_CACHE = `volatus-shell-${VERSION}`;
-const DATA_CACHE = 'volatus-data';
-
-const SHELL = [
-    './',
-    'index.html',
-    'css/styles.css?v=4',
-    'js/app.js?v=5',
-    'fonts/Sakana.ttf',
-    'favicon.ico',
-    'site.webmanifest',
-    'img/logo-192.webp',
-    'img/logo-mark.webp',
-    'img/favicon-32.png',
-    'img/apple-touch-icon.png',
-    'img/icon-192.png',
-    'img/icon-512.png',
-    'img/icon-maskable-192.png',
-    'img/icon-maskable-512.png',
-    'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js',
+const VERSAO = '43d75ced5b';
+const CASCA = [
+    "./",
+    "assets/Estatisticas-BzQ8yT76.css",
+    "assets/Estatisticas-DJght6pm.js",
+    "assets/Estilos-Bp74Jj34.js",
+    "assets/Estilos-ZZZK46oN.css",
+    "assets/GraficoLinha-BEuXFSiH.js",
+    "assets/GraficoLinha-CI_3yS3z.css",
+    "assets/Historico-D8Xkd4Be.css",
+    "assets/Historico-pOtwmk31.js",
+    "assets/index-Bl_AnuSC.css",
+    "assets/index-CLmaEpdC.js",
+    "assets/sofia-sans-extra-condensed-latin-ext-wght-normal-Cy_Zibko.woff2",
+    "assets/sofia-sans-extra-condensed-latin-wght-normal-CF4o1LBE.woff2",
+    "assets/sofia-sans-latin-ext-wght-normal-WAXdtJoO.woff2",
+    "assets/sofia-sans-latin-wght-normal-B9fg0t1U.woff2",
+    "assets/tema-DnYD-Krf.css",
+    "assets/tema-Dvfumbi2.js",
+    "favicon.ico",
+    "fonts/marca.woff",
+    "img/apple-touch-icon.png",
+    "img/favicon-32.png",
+    "img/icon-192.png",
+    "img/icon-512.png",
+    "img/icon-maskable-192.png",
+    "img/icon-maskable-512.png",
+    "img/logo-192.webp",
+    "img/logo-mark.webp",
+    "index.html",
+    "site.webmanifest"
 ];
+const CACHE_CASCA = `volatus-shell-${VERSAO}`;
+const CACHE_DADOS = 'volatus-data';
 
 self.addEventListener('install', event => {
-    event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL)));
+    // 'reload' passa por cima da cache HTTP, para a casca ser toda da mesma versão
+    event.waitUntil(caches.open(CACHE_CASCA).then(cache => cache.addAll(CASCA.map(url => new Request(url, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', event => {
     event.waitUntil((async () => {
-        const names = await caches.keys();
-        await Promise.all(names
-            .filter(name => name.startsWith('volatus-shell-') && name !== SHELL_CACHE)
-            .map(name => caches.delete(name)));
+        const nomes = await caches.keys();
+        await Promise.all(nomes
+            .filter(nome => nome.startsWith('volatus-shell-') && nome !== CACHE_CASCA)
+            .map(nome => caches.delete(nome)));
         await self.clients.claim();
     })());
 });
 
-// A página pede para ativar já a versão nova (botão "Atualizar")
 self.addEventListener('message', event => {
+    // a página pede para ativar já esta versão, ou quer saber qual é
     if (event.data === 'SKIP_WAITING') self.skipWaiting();
+    if (event.data === 'VERSAO') event.ports[0]?.postMessage(VERSAO);
 });
 
-async function networkFirst(request, cacheName, fallbackUrl = null) {
-    const cache = await caches.open(cacheName);
+async function redePrimeiro(pedido, nomeCache, reserva = pedido) {
+    const cache = await caches.open(nomeCache);
     try {
-        const response = await fetch(request);
-        if (response.ok) cache.put(fallbackUrl || request, response.clone());
-        return response;
-    } catch (error) {
-        const cached = await cache.match(fallbackUrl || request)
-            || (fallbackUrl ? await caches.match(fallbackUrl) : null);
-        if (cached) return cached;
-        throw error;
+        const resposta = await fetch(pedido);
+        if (resposta.ok) cache.put(reserva, resposta.clone());
+        return resposta;
+    } catch (erro) {
+        const guardada = await cache.match(reserva);
+        if (guardada) return guardada;
+        throw erro;
     }
 }
 
-async function cacheFirst(request) {
-    const cached = await caches.match(request);
-    if (cached) return cached;
-    const response = await fetch(request);
-    if (response.ok) {
-        const cache = await caches.open(SHELL_CACHE);
-        cache.put(request, response.clone());
-    }
-    return response;
+async function cachePrimeiro(pedido) {
+    const cache = await caches.open(CACHE_CASCA);
+    const guardada = await cache.match(pedido);
+    if (guardada) return guardada;
+    const resposta = await fetch(pedido);
+    if (resposta.ok) cache.put(pedido, resposta.clone());
+    return resposta;
 }
 
 self.addEventListener('fetch', event => {
-    const { request } = event;
-    if (request.method !== 'GET') return;
-    const url = new URL(request.url);
-    const sameOrigin = url.origin === self.location.origin;
+    const { request: pedido } = event;
+    if (pedido.method !== 'GET') return;
+    const url = new URL(pedido.url);
+    // pedidos externos (ex.: Telegram) seguem sem passar pelo service worker
+    if (url.origin !== self.location.origin) return;
 
-    if (request.mode === 'navigate') {
+    if (pedido.mode === 'navigate') {
         // guarda sempre a última versão do HTML em 'index.html' para abrir offline
-        event.respondWith(networkFirst(request, SHELL_CACHE, 'index.html'));
-    } else if (sameOrigin && url.pathname.endsWith('.json')) {
-        event.respondWith(networkFirst(request, DATA_CACHE));
-    } else if (sameOrigin || url.hostname === 'cdnjs.cloudflare.com') {
-        event.respondWith(cacheFirst(request));
+        event.respondWith(redePrimeiro(pedido, CACHE_CASCA, 'index.html'));
+    } else if (url.pathname.endsWith('.json')) {
+        event.respondWith(redePrimeiro(pedido, CACHE_DADOS));
+    } else {
+        event.respondWith(cachePrimeiro(pedido));
     }
-    // outros pedidos externos (ex.: Telegram) seguem sem passar pelo service worker
 });
