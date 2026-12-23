@@ -49,7 +49,8 @@ export function Previsoes() {
         );
     }
     // o status.json é um extra: sem ele, as previsões aparecem na mesma
-    return <Dia lista={Array.isArray(previsoes.dados) ? previsoes.dados : []} status={status.dados ?? { status: 'ready' }} />;
+    // um dia novo começa sem filtros: os torneios são outros
+    return <Dia key={status.dados?.date} lista={Array.isArray(previsoes.dados) ? previsoes.dados : []} status={status.dados ?? { status: 'ready' }} />;
 }
 
 function Dia({ lista, status }: { lista: PrevisaoJson[]; status: StatusJson }) {

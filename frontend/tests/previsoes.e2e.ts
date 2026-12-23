@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { destaque, filtrar, lerJogos } from '../src/regras/previsoes';
-import { expect, test, verificarAspeto } from './ajudas';
+import { defeitos, expect, test, verificarAspeto } from './ajudas';
 import { normalizar } from './normalizar';
 import { DIAS_COM_JOGOS, previsoesDe, previsoesEsperadas } from './referencia';
 
@@ -181,6 +181,45 @@ test('nomes compridos aparecem completos a 360 px', async ({ page, servidor }) =
     await page.goto(servidor.url);
     await expect(page.getByText('Giovanni Mpetshi Perricard')).toHaveCount(2);
     await verificarAspeto(page, 'previsoes-nomes-360');
+});
+
+// nos dias reais, em mais de metade dos destaques o adversário tem menos de 20%
+for (const largura of [1440, 1110, 1000, 390]) {
+    test(`favorito muito forte a ${largura} px: o nome do adversário lê-se inteiro`, async ({ page, servidor }) => {
+        const [base] = previsoesDe('2026-10-20');
+        const jogos = (confiancas: number[], nomes: [string, string][]) => confiancas.flatMap((c, i) => {
+            const [forte, fraco] = nomes[i % nomes.length]!;
+            const comuns = { ...base!, 'Vencedor Previsto': forte, 'Confiança (%)': c, 'Valor Aposta': 0.1 };
+            return [{ ...comuns, 'Jogador 1': forte, 'Jogador 2': fraco, 'Odd 1': 1.06, 'Odd 2': 19.3 }, { ...comuns, 'Jogador 1': fraco, 'Jogador 2': forte, 'Odd 1': 19.3, 'Odd 2': 1.06 }];
+        });
+        const nomes: [string, string][] = [['Carlos Alcaraz', 'Valentin Vacherot'], ['Alejandro Davidovich Fokina', "Christopher O'Connell"], ['Jannik Sinner', 'William Rejchtman Vinciguerra']];
+        let lista = jogos([90], nomes);
+        await page.route('**/predictions.json', rota => rota.fulfill({ json: lista }));
+        await page.setViewportSize({ width: largura, height: 900 });
+        // de 98% a 60%: o destaque de cada lado, sozinho e com mais jogos, e a lista
+        for (const confianca of [98, 84, 76, 74, 60]) {
+            for (const par of nomes) {
+                for (const jogo of jogos([confianca], [par])) {
+                    lista = [jogo];
+                    await page.goto(servidor.url);
+                    await expect(page.getByRole('article', { name: 'Jogo do dia' })).toBeVisible();
+                    expect.soft(await defeitos(page), `${confianca}% ${jogo['Jogador 1']} sozinho`).toEqual([]);
+                }
+            }
+        }
+        lista = jogos([98, 93, 88, 84, 79, 75, 72, 68, 63, 55], nomes);
+        await page.goto(servidor.url);
+        await expect(page.getByRole('article', { name: 'Jogo em destaque' })).toBeVisible();
+        await verificarAspeto(page, `previsoes-desequilibrado-${largura}`);
+    });
+}
+
+test('sem odds não se diz que as odds não compensam', async ({ page, servidor }) => {
+    await page.route('**/predictions.json', rota => rota.fulfill({
+        json: previsoesDe('2026-12-16').map(m => ({ ...m, 'Odd 1': null, 'Odd 2': null, 'Valor Aposta': 0 })),
+    }));
+    await page.goto(servidor.url);
+    await expect(page.locator(`${painel} [data-teste=aposta]`)).toHaveText('Sem apostaAinda não há odds');
 });
 
 for (const dia of ['2026-10-20', '2026-12-16'] as const) {

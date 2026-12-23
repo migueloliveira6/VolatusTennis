@@ -20,20 +20,25 @@ function Lado({ nome, prob, probTexto, odd, vencedor }: LadoProps) {
     );
 }
 
+/** Abaixo desta percentagem, o lado do adversário é estreito demais para o nome e os números. */
+const LADO_MINIMO = 26;
+
 /** O texto fica do lado da régua onde há mais espaço. */
 const naRegua = (x: number): CSSProperties => (x > 50 ? { right: `${100 - x}%` } : { left: `${x}%` });
 
 export function Destaque({ jogo, unico }: { jogo: JogoVista; unico: boolean }) {
     const comValor = jogo.valor > 0;
+    const cabe = Math.min(jogo.prob1, jogo.prob2) >= LADO_MINIMO;
+    const classes = [e.destaque, unico ? '' : e.curto, cabe ? '' : e.porBaixo].filter(Boolean).join(' ');
     return (
-        <article className={unico ? e.destaque : `${e.destaque} ${e.curto}`} aria-label={unico ? 'Jogo do dia' : 'Jogo em destaque'}>
+        <article className={classes} aria-label={unico ? 'Jogo do dia' : 'Jogo em destaque'}>
             <div className={e.topo}>
                 <SimboloSuperficie chave={jogo.superficie.chave} />
                 <h2>{jogo.torneio} · {jogo.superficie.nome}</h2>
                 {unico ? null : <p>Em destaque: o jogo {comValor ? 'com valor ' : ''}em que o modelo tem mais confiança</p>}
             </div>
             <div className={e.arena}>
-                <Campo prob1={jogo.prob1} primeiroGanha={jogo.primeiroGanha} implicita={comValor ? jogo.implicita : null} tamanho="grande" />
+                <Campo prob1={jogo.prob1} primeiroGanha={jogo.primeiroGanha} implicita={comValor ? jogo.implicita : null} tamanho={cabe ? 'grande' : 'faixa'} />
                 <Lado nome={jogo.p1} prob={jogo.prob1} probTexto={jogo.prob1Texto} odd={jogo.odd1} vencedor={jogo.primeiroGanha} />
                 <Lado nome={jogo.p2} prob={jogo.prob2} probTexto={jogo.prob2Texto} odd={jogo.odd2} vencedor={!jogo.primeiroGanha} />
             </div>
@@ -45,7 +50,7 @@ export function Destaque({ jogo, unico }: { jogo: JogoVista; unico: boolean }) {
             <div className={e.fundo}>
                 {comValor
                     ? <div className={e.aposta} data-teste="aposta">Stake sugerido <b>{jogo.stakeTexto}</b>da banca</div>
-                    : <div className={`${e.aposta} ${e.semAposta}`} data-teste="aposta"><b>Sem aposta</b>As odds não compensam</div>}
+                    : <div className={`${e.aposta} ${e.semAposta}`} data-teste="aposta"><b>Sem aposta</b>{jogo.implicita === null ? 'Ainda não há odds' : 'As odds não compensam'}</div>}
                 <div className={e.detalhe}><Factos jogo={jogo} comStake={false} /></div>
             </div>
         </article>

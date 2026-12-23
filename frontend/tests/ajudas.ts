@@ -30,7 +30,7 @@ function procurarDefeitos() {
     while (nos.nextNode()) {
         const no = nos.currentNode as Text;
         const el = no.parentElement!;
-        if (!no.data.trim() || el.closest('.so-leitor, noscript, script, style, option') || !el.checkVisibility({ visibilityProperty: true })) continue;
+        if (!no.data.trim() || el.closest('.so-leitor, #abertura, noscript, script, style, option') || !el.checkVisibility({ visibilityProperty: true })) continue;
         const cadeia: Element[] = [];
         for (let pai: Element | null = el; pai; pai = pai.parentElement) cadeia.push(pai);
         const fixo = cadeia.some(p => ['fixed', 'sticky'].includes(getComputedStyle(p).position));
@@ -62,6 +62,16 @@ function procurarDefeitos() {
             }
         }
     });
+    // a rede do campo não pode atravessar nomes nem números
+    for (const rede of document.querySelectorAll('[data-teste=rede]')) {
+        const r = rede.getBoundingClientRect();
+        const jogo = rede.closest('article');
+        for (const t of textos) {
+            if (!jogo?.contains(t.el)) continue;
+            const m = miolo(t.r);
+            if (t.r.left < r.right && t.r.right > r.left && m.cima < r.bottom && m.baixo > r.top) defeitos.push(`a rede atravessa "${t.no.data.trim()}"`);
+        }
+    }
     const minimo = largura <= 860 ? 44 : 40;
     for (const alvo of document.querySelectorAll('button, select, input, summary, [role=tab], [role=option]')) {
         if (!alvo.checkVisibility()) continue;
@@ -70,6 +80,12 @@ function procurarDefeitos() {
     }
     return [...new Set(defeitos)];
 }
+
+/** Defeitos de aspeto da página como está. */
+export const defeitos = async (page: Page) => {
+    await page.evaluate(() => document.fonts.ready);
+    return page.evaluate(procurarDefeitos);
+};
 
 /** Guarda a captura em tests/capturas/ e falha com erros de acessibilidade ou defeitos de aspeto. */
 export async function verificarAspeto(page: Page, nome: string) {

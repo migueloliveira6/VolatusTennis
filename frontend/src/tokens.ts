@@ -62,7 +62,7 @@ export const espaco = {
     4: '4px', 8: '8px', 12: '12px', 16: '16px', 24: '24px', 32: '32px', 40: '40px', 56: '56px',
 } as const;
 
-export const altura = { barraInferior: '62px', campo: '60px' } as const;
+export const altura = { barraInferior: '62px', campo: '60px', campoLargo: '96px' } as const;
 
 export const canto = { barra: '4px', controlo: '6px', painel: '10px' } as const;
 

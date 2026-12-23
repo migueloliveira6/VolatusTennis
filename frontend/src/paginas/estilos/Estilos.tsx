@@ -15,7 +15,7 @@ import { PerfilGrupo } from './PerfilGrupo';
 import { PesquisaJogador } from './PesquisaJogador';
 
 export default function Estilos() {
-    const estilos = useRecurso<EstilosJson>('analytics/clustering_dashboard.json');
+    const estilos = useRecurso<EstilosJson>('analytics/clustering_dashboard.json', { renovar: false });
     const { dados } = estilos;
     return (
         <>

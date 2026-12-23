@@ -28,3 +28,19 @@ test('JSON inválido também não fica guardado', async () => {
     await expect(pedir('c.json')).rejects.toThrow();
     expect(await pedir('c.json')).toBe(1);
 });
+
+test('com validade, pede outra vez o que for antigo; se falhar, fica o que havia', async () => {
+    vi.useFakeTimers();
+    const respostas = [json('ontem'), new Response('', { status: 404 }), json('hoje')];
+    const fetch = vi.fn(async () => respostas.shift()!);
+    vi.stubGlobal('fetch', fetch);
+    expect(await pedir('d.json')).toBe('ontem');
+    vi.advanceTimersByTime(599_999);
+    expect(await pedir('d.json', 600_000)).toBe('ontem');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1);
+    await expect(pedir('d.json', 600_000)).rejects.toThrow('HTTP 404');
+    expect(await pedir('d.json')).toBe('ontem');
+    expect(await pedir('d.json', 600_000)).toBe('hoje');
+    vi.useRealTimers();
+});

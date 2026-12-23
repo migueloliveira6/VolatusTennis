@@ -25,6 +25,11 @@
 .curto .vencedor .nome { font-size: var(--tamanho-nome-destaque-curto); }
 .curto .vencedor .prob { font-size: var(--tamanho-destaque-curto); }
 
+/* favorito muito forte: os nomes ficam em cima, sem depender da largura de cada lado, e o campo por baixo */
+.porBaixo .arena { min-height: 0; padding-bottom: var(--altura-campo-largo); }
+.porBaixo .lado { justify-content: flex-end; padding-block: var(--espaco-24); }
+.porBaixo .nome { max-width: 18ch; }
+
 .regua { position: relative; height: 34px; font-size: var(--tamanho-apoio); line-height: 34px; }
 .regua span { position: absolute; padding: 0 var(--espaco-8); white-space: nowrap; }
 .modelo { color: var(--cor-acento); font-weight: 600; }
@@ -39,10 +44,10 @@
 @media (max-width: 860px) {
     .topo { padding: var(--espaco-12) var(--espaco-16); }
     .topo p { display: none; }
-    .arena, .curto .arena { min-height: 0; padding-bottom: var(--altura-campo); }
-    .lado, .curto .lado { justify-content: flex-end; padding: var(--espaco-8) var(--espaco-16) var(--espaco-16); }
+    .destaque .arena { min-height: 0; padding-bottom: var(--altura-campo); }
+    .destaque .lado { justify-content: flex-end; padding: var(--espaco-8) var(--espaco-16) var(--espaco-16); }
     .previsao { font-size: var(--tamanho-apoio); }
-    .nome { max-width: 11ch; }
+    .destaque .nome { max-width: 11ch; }
     .fundo { grid-template-columns: 1fr; }
     .aposta { display: flex; align-items: baseline; gap: var(--espaco-8); padding: var(--espaco-12) var(--espaco-16); }
     .aposta b { font-size: var(--tamanho-kpi); }
