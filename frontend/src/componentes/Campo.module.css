@@ -7,11 +7,15 @@
 .campo > .marcacoes { inset: 22px; border: 1.5px solid var(--cor-marcacao); }
 .marcacoes::before { content: ''; position: absolute; inset: 14px 0; border-block: 1.5px solid var(--cor-marcacao); }
 
-/* no telemóvel o campo é uma faixa por baixo dos nomes, para a rede nunca os cortar */
+/* sem largura para os nomes e a rede, o campo da lista passa para uma faixa por baixo */
+@media (max-width: 1100px) {
+    .linha { inset: auto 0 0; height: var(--espaco-12); background: var(--cor-linha-suave); }
+    .linha .rede { width: 3px; }
+}
+/* no telemóvel, também o do destaque */
 @media (max-width: 860px) {
     .campo { inset: auto 0 0; height: var(--altura-campo); }
-    .linha { height: var(--espaco-12); background: var(--cor-linha-suave); }
-    .linha .rede { width: 3px; }
+    .campo.linha { height: var(--espaco-12); }
     .campo > .marcacoes { inset: 8px; }
     .marcacoes::before { inset: 7px 0; }
 }

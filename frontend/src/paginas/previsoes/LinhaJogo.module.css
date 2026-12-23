@@ -8,6 +8,7 @@
 .lado { position: relative; display: flex; align-items: center; gap: var(--espaco-12); min-width: 0; padding: var(--espaco-8) var(--espaco-16); color: var(--cor-apagado); }
 .lado + .lado { flex-direction: row-reverse; text-align: right; }
 .nome { display: flex; align-items: center; gap: var(--espaco-8); font-size: var(--tamanho-nome); line-height: 1.15; }
+.lado + .lado .nome { flex-direction: row-reverse; }
 .odd { font-size: var(--tamanho-apoio); font-variant-numeric: tabular-nums; }
 /* a percentagem fica encostada ao nome, para nunca cair na zona do outro jogador */
 .prob { order: -1; min-width: 82px; font-family: var(--letra-titulo); font-size: var(--tamanho-numero); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -22,11 +23,15 @@
 .detalhe { padding: var(--espaco-16) var(--espaco-24); border-top: 1px solid var(--cor-linha-suave); }
 .rotuloOdd { display: none; }
 
+@media (max-width: 1100px) {
+    .linha { grid-template-columns: minmax(0, 1fr) 100px 24px; gap: var(--espaco-16); }
+    .linha:hover { background: none; }
+    .mini { padding-bottom: var(--espaco-12); }
+}
 @media (max-width: 860px) {
     .jogo { contain-intrinsic-size: auto 150px; }
     .linha { grid-template-columns: minmax(0, 1fr) 24px; gap: 0 var(--espaco-12); padding: 0 0 var(--espaco-12); }
-    .linha:hover { background: none; }
-    .mini { grid-column: 1 / -1; padding-bottom: var(--espaco-12); }
+    .mini { grid-column: 1 / -1; }
     .lado, .lado + .lado { flex-direction: column; justify-content: space-between; align-items: flex-start; gap: var(--espaco-4); padding: var(--espaco-12); }
     .lado + .lado { align-items: flex-end; }
     .nome { align-items: flex-start; }

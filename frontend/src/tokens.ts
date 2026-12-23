@@ -60,7 +60,7 @@ export const altura = { barraInferior: '62px', campo: '60px' } as const;
 export const canto = { barra: '4px', controlo: '6px', painel: '10px' } as const;
 
 /** Larguras de ecrã, em px. O CSS não aceita variáveis em @media: os testes confirmam que usa estas. */
-export const quebra = { telemovel: 860, pequeno: 380 } as const;
+export const quebra = { medio: 1100, telemovel: 860, pequeno: 380 } as const;
 
 const hifenes = (nome: string) => nome.replace(/[A-Z]/g, letraMaiuscula => `-${letraMaiuscula.toLowerCase()}`);
 
