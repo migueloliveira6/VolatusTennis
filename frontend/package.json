@@ -14,6 +14,7 @@
     "verificar": "node scripts/verificar.mjs",
     "e2e": "playwright test",
     "referencia": "node scripts/referencia.mjs && node scripts/esperado.mjs",
+    "peso": "node scripts/peso.mjs",
     "ver": "node scripts/ver.mjs"
   },
   "dependencies": {

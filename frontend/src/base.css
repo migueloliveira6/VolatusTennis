@@ -27,3 +27,8 @@ ul, ol { list-style: none; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* o que recebe foco nunca fica por baixo da barra dos separadores */
+@media (max-width: 860px) {
+    html { scroll-padding-bottom: calc(var(--altura-barra-inferior) + var(--espaco-24) + env(safe-area-inset-bottom)); }
+}
