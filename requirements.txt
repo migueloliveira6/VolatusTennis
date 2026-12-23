@@ -32,3 +32,4 @@ certifi>=2021.10.8
 
 # --- Testes ---
 pytest>=7.0.0
+pyyaml>=6.0

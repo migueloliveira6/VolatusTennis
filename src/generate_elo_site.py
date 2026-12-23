@@ -8,10 +8,12 @@
 
 Usage:
     python src/generate_elo_site.py --db datasets/tennis_tml.db [--dry-run]
+    python src/generate_elo_site.py --repor gh-pages-prev/data   # só traz os dados publicados, se forem mais recentes
 """
 import argparse
 import json
 import os
+import shutil
 import sqlite3
 import sys
 from datetime import date, timedelta
@@ -27,6 +29,7 @@ SUPERFICIES = ('hard', 'clay', 'grass')
 DIAS_ATIVO = 365
 # A BD começa em 2012 e todos partem de 1500: os dois primeiros anos só servem de arranque
 INICIO_GRAFICO = '2014-01-01'
+FICHEIROS = ('top10_by_surface.json', 'elo_trends.json')
 
 
 def ler_jogos(conn: sqlite3.Connection) -> pd.DataFrame:
@@ -92,16 +95,40 @@ def _gravar(caminho: Path, dados: dict) -> None:
     temporario.replace(caminho)
 
 
+def ultima_data(pasta: Path) -> str:
+    """A data mais recente do elo_trends.json; '' se faltar algum ficheiro ou não se conseguir ler."""
+    try:
+        dados = [json.loads((pasta / nome).read_text(encoding='utf-8')) for nome in FICHEIROS]
+        return max(serie['dates'][-1] for serie in dados[1].values())
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+        return ''
+
+
+def repor(anterior: Path, destino: Path) -> bool:
+    """Copia os dados já publicados para `destino`, só se forem mais recentes do que os de lá."""
+    if ultima_data(anterior) <= ultima_data(destino):
+        return False
+    destino.mkdir(parents=True, exist_ok=True)
+    for nome in FICHEIROS:
+        shutil.copyfile(anterior / nome, destino / nome)
+    return True
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description='Gera o Top 10 e a evolução do ELO do site')
     parser.add_argument('--db', default=os.getenv('DB_PATH', 'datasets/tennis_tml.db'))
     parser.add_argument('--output-dir', default='docs/data')
+    parser.add_argument('--repor', metavar='PASTA', help='Só repõe os dados publicados nesta pasta, se forem mais recentes')
     parser.add_argument('--dry-run', action='store_true', help='Mostra o resultado sem escrever')
     return parser
 
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
+    if args.repor:
+        reposto = repor(Path(args.repor), Path(args.output_dir))
+        print('Repostos os dados de ELO publicados.' if reposto else 'Os dados de ELO publicados não são mais recentes: ficam os do repositório.')
+        return 0
     if not os.path.exists(args.db):
         print(f'Erro: BD não encontrada: {args.db}')
         return 1
@@ -130,8 +157,8 @@ def main(argv=None) -> int:
         return 0
     destino = Path(args.output_dir)
     destino.mkdir(parents=True, exist_ok=True)
-    _gravar(destino / 'top10_by_surface.json', top10)
-    _gravar(destino / 'elo_trends.json', tendencias)
+    for nome, dados in zip(FICHEIROS, (top10, tendencias)):
+        _gravar(destino / nome, dados)
     print(f'Dados de ELO escritos em {destino}')
     return 0
 

@@ -21,6 +21,7 @@ python src/compare_predictions_results.py --pred-json-file <predictions_YYYY-MM-
 python src/engine.py                 # scrape tomorrow's matches + predict -> previsoes/previsoes_tenis_*.csv, Telegram
 python src/generate_predictions.py   # latest previsoes CSV -> docs/predicts/predictions.json
 python src/generate_analytics.py     # latest comparacao_previsoes_*.csv -> docs/analytics/*.json (incremental)
+python src/generate_elo_site.py --db datasets/tennis_tml.db   # Top 10 and ELO trends -> docs/data/*.json
 
 # Training (loads from --history-start-year 2012; 2012-2013 only warm up the state, training rows start at --start-year 2014)
 python src/train_model.py                       # the only training entrypoint: canonical + versioned pkl, models/manifest.json, logs/training_*.json
@@ -85,30 +86,40 @@ Probabilities are calibrated (Platt or isotonic, chosen on a temporal calibratio
 
 **Evaluation loop**: `compare_predictions_results.py` matches predictions to actual results by normalized player names and writes `previsoes/comparacao_previsoes_YYYY-MM-DD.csv`. Columns: `Matched`, `Correct`, odds, `Superfície`, stake and bet profit. `generate_analytics.py` merges it into the cumulative `docs/analytics/*.json`. `analytics_state.json` records which comparisons were already counted, so it doesn't double-count. It also appends one row per evaluated prediction to `docs/analytics/track_record.json` (via `src/track_record.py`, idempotent per date+players). That file feeds the "Histórico" tab: filters, KPIs, bankroll curve from the suggested stakes, calibration chart and a paginated table. Like the other analytics JSONs, its live copy is persisted on `gh-pages`.
 
-**Frontend**: `docs/index.html` is a single static page (Chart.js) whose styles are in `docs/css/styles.css` and logic in `docs/js/app.js`. It fetches `predicts/*.json`, `analytics/*.json` and `data/*.json` (the last from `src/extract_features_v3.py`, `src/DR_top10.py`). Changing a JSON shape means updating the matching `getJSON(...)` consumer in `app.js`.
+**Frontend**: `frontend/` is a React 19 + TypeScript + Vite app compiled to static files (see `frontend/README.md`). It fetches `predicts/*.json`, `analytics/*.json` and `data/*.json` at runtime. `docs/` only holds the data, `CNAME`, `robots.txt` and `sitemap.xml`: never put page files there (`tests/test_publicacao_site.py` guards this), because everything in `docs/` is published.
 
-The site is an installable PWA (no push notifications; daily alerts go through the Telegram channel, `TELEGRAM_INVITE_URL` in `app.js`).
-- `docs/sw.js` caches the shell cache-first and fetches `*.json` network-first, so predictions are never served stale when online.
-- **When changing `styles.css` or `app.js`, bump the `?v=` query in `index.html` and in `SHELL` in `sw.js`, and bump `VERSION` in `sw.js`.** The page then shows a "Há uma versão nova" toast.
-- Tabs are deep-linkable (`#previsoes`, `#historico`, …), which the manifest shortcuts use.
-- Service workers don't run in the app's built-in browser pane: test the PWA with Playwright on the system Chrome (`channel="chrome"`).
+```bash
+cd frontend && npm ci
+npm run verificar            # lint + types + unit tests
+npm run build                # -> frontend/dist (git-ignored)
+npm run ver -- 2026-10-20    # serve dist with a frozen day (20 matches; 2026-12-16 has 1, 2026-11-24 none)
+npx playwright test          # end-to-end on the system Chrome; needs a build first
+```
 
-Visual identity: dark theme with purple accent (`#a78bfa`); Sakana is the UI font, while player names, the history table and long notes use the system font (`--font-read`) so they stay readable. Colours live in `:root` in `styles.css` and are mirrored in `THEME` at the top of `app.js` (Chart.js defaults and series colours), so change both together. Below 860px the nav tabs become a fixed bottom bar; `.app-header` must not get `backdrop-filter` there, or it becomes the containing block of the fixed bar.
+- `src/regras/*.ts` holds every calculation and text rule as pure functions. They must match what the previous site showed: `tests/esperado.json` was read from it on frozen real data (`tests/dados/`). Changing a JSON shape means updating `src/dados/tipos.ts`, these rules and the frozen data.
+- `src/tokens.ts` is the single source of colours, fonts, sizes and breakpoints, for CSS (injected as `--cor-*`, `--espaco-*`…) and Chart.js. `tokens.test.ts` rejects raw colours and pixel values in CSS modules.
+- Visual identity ("Campo dividido"): dark olive/clay palette with orange accent (`#e8985e`), Sofia Sans for text and Sofia Sans Extra Condensed for headings and numbers; Sakana only in the brand name. Below 860px the tabs become a fixed bottom bar.
+- Play-style names stay in English, as in the JSON; everything else is in European Portuguese.
+- Types target ES2022 (iOS 15/16): no `toSorted`, `Object.groupBy` or `findLastIndex`.
+- Chart.js with `parsing: false` needs points sorted by x.
+- `useRecurso` refetches JSON older than 10 minutes when the page becomes visible, gets focus or comes back online (not the 6 MB clustering file).
 
-Shared helpers in `app.js`:
-- `getJSON(url)` checks `response.ok`.
-- `setTabStatus(panelId, 'loading'|'error'|'ok', msg, retry)` drives the per-tab loading/error box.
-- `setupTabList(tabs, onSelect)` implements WAI-ARIA tabs for the nav and surface tabs.
+The site is an installable PWA (no push notifications; daily alerts go through the Telegram channel, `src/ligacoes.ts`).
+- `vite/sw.ts` writes `/sw.js` from `src/pwa/sw.modelo.js` with the file list and a version derived from the content, so there is nothing to bump by hand. Shell is cache-first, `*.json` network-first.
+- Keep the `/sw.js` path and the cache names `volatus-shell-*` / `volatus-data`: installed apps rely on them to clean old versions.
+- Tabs are deep-linkable (`#previsoes`, `#estatisticas`, `#historico`, `#clustering`), which the manifest shortcuts use.
+- Service workers don't run in the app's built-in browser pane: test the PWA with Playwright on the system Chrome (`tests/pwa.e2e.ts`).
 
-Icons, logo and the Open Graph image live in `docs/img/` (generated from `Volatustennis.png`). Also in `docs/`: `favicon.ico`, `site.webmanifest`, `robots.txt`. Chart.js comes from cdnjs with an SRI hash; changing its version means updating `integrity`.
+`data/top10_by_surface.json` and `data/elo_trends.json` come from `src/generate_elo_site.py` (TML DB).
 
 **Clustering**: `clustering/style_clustering/` is a self-contained package (config → data_loader → feature_engineering → preprocessing → clustering (KMeans/HDBSCAN + stability) → visualization), driven by `main.py`, `streamlit_app.py` and `scripts/export_clustering_json.py`.
 
 ## CI (`.github/workflows/`)
 
 - `update_tml.yml` runs before the daily pipeline (cron-job.org → `repository_dispatch` type `update-tml-db`, ~21:00 UTC; also `workflow_dispatch` with a `forcar_treino` input). It downloads `tennis_tml.db` from the release `dados-tml` and the model from `modelo-producao` (TML CSVs cached with `actions/cache`), runs `check_finished_games.py --model-dir models/tml`, and re-uploads the DB and/or the model (`--clobber`) when they changed. A retrained model always replaces the previous one. Same `concurrency: site-deploy` group as the site workflows, so the model never changes mid-prediction. Releases are public, like the repo.
-- `predictions.yml` is the live pipeline. It runs on `repository_dispatch` type `run-daily-predictions` (triggered externally, not by cron), on Python 3.10. Cumulative state is **not** stored in `main`: the job checks out the `gh-pages` branch, restores `analytics/*.json` and `predicts/history/` from it, runs compare → engine → generate_predictions → generate_analytics, snapshots `docs/predicts/history/predictions_<date>.json` with `src/snapshot_previsoes.py` (input for the next day's compare; `<date>` is the predicted day from `status.json`, and an empty list never overwrites a snapshot that has predictions), and deploys `./docs` to `gh-pages`. Before the engine it downloads the model from the `modelo-producao` release (warning + committed `models/` fallback if missing); `check_new_matches.yml` does the same. Locally committed `docs/analytics` / `docs/predicts` files are not the source of truth.
+- `predictions.yml` is the live pipeline. It runs on `repository_dispatch` type `run-daily-predictions` (triggered externally, not by cron), on Python 3.10. Cumulative state is **not** stored in `main`: the job checks out the `gh-pages` branch, restores `analytics/*.json` and `predicts/history/` from it, runs compare → engine → generate_predictions → generate_analytics, snapshots `docs/predicts/history/predictions_<date>.json` with `src/snapshot_previsoes.py` (input for the next day's compare; `<date>` is the predicted day from `status.json`, and an empty list never overwrites a snapshot that has predictions), refreshes the ELO data (`generate_elo_site.py`, from the `dados-tml` release; `--repor` first keeps whichever of the published and committed data is newer), builds `frontend/` into `docs/`, and deploys `./docs` to `gh-pages` with `keep_files: true`. The ELO and site steps are `continue-on-error`: if they fail, a warning is shown, the data is still published and the previous site stays up. If the `gh-pages` checkout fails, `docs/analytics` and `docs/data` are removed before deploying, so the stale committed copies never overwrite the live history. `tests/test_publicacao_site.py` parses the workflows: run it after touching any `.yml`, an invalid file stops the daily predictions. Before the engine it downloads the model from the `modelo-producao` release (warning + committed `models/` fallback if missing); `check_new_matches.yml` does the same. Locally committed `docs/analytics` / `docs/predicts` files are not the source of truth.
 - `check_new_matches.yml` runs ~6h after the main one (cron-job.org → `repository_dispatch` type `check-new-matches`, ~04:50 UTC; also `workflow_dispatch`). `src/check_new_matches.py --site-dir <gh-pages checkout>` scrapes the date in the published `predicts/status.json`, keeps matches with odds that haven't started (`Jogo.iniciado`, from filled `result`/`score` cells) and aren't in `predictions.json` (player pair, any order), predicts only those, appends them to `predictions.json` and `predicts/history/predictions_<date>.json`, and sends a Telegram message with just the new games. It commits only `predicts/` to `gh-pages`. Use `--dry-run` locally (no writes, no Telegram). Both workflows share `concurrency: site-deploy`.
+- `testes_site.yml` runs the frontend checks, size limit and Playwright tests on pull requests that touch `frontend/`.
 - `predictions_latest.yml` is disabled (`on: {}`). It is a planned DB-based pipeline: pytest → `daily_update.py` → `train_model.py` → `predict_today.py` → `generate_predictions.py`, with `PYTHONPATH=src`. It references `src/bot_telegram_git.py`, which does not exist.
 
 Env vars/secrets used: `TOKEN_BOT`, `CHAT_ID`, `MODEL_PATH`, `PREVISOES_PATH`, `NAME_LOOKUP`, `PREDICTIONS_JSON_URL`, `DB_PATH`. Locally they come from `.env` via python-dotenv.
@@ -117,4 +128,4 @@ Env vars/secrets used: `TOKEN_BOT`, `CHAT_ID`, `MODEL_PATH`, `PREVISOES_PATH`, `
 
 - `.gitignore` ignores `notebooks/*`, `/data/`, `/datasets/`, `*.db`, `models/tml/` and all `models/*.pkl` except the two canonical ones, yet some notebooks are already tracked. DBs stay out of git (the TML DB lives in the `dados-tml` release).
 - Imports are inconsistent: some modules use `from db import ...` (needs `src/` on the path), and others fall back to `from src.db import ...`. Running `python src/<script>.py` from the root works; importing across modules from elsewhere may need `PYTHONPATH=src`.
-- Several scripts (`generate_predictions.py`, `generate_analytics.py`, `extract_features_v3.py`) run their logic at module top level instead of inside `main()`, so importing them has side effects.
+- Several scripts (`generate_predictions.py`, `generate_analytics.py`) run their logic at module top level instead of inside `main()`, so importing them has side effects.
