@@ -1,0 +1,7 @@
+.conteudo { max-width: 1240px; margin: 0 auto; padding: 0 var(--espaco-24) var(--espaco-56); }
+.painel:focus-visible { outline-offset: 8px; }
+.rodape { margin-top: var(--espaco-40); font-size: var(--tamanho-apoio); color: var(--cor-secundario); }
+
+@media (max-width: 860px) {
+    .conteudo { padding: 0 var(--espaco-16) calc(var(--altura-barra-inferior) + var(--espaco-32) + env(safe-area-inset-bottom)); }
+}

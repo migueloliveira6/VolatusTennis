@@ -1,0 +1,31 @@
+.caixa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-12) var(--espaco-16);
+    margin: var(--espaco-24) 0;
+    padding: var(--espaco-24);
+    border-radius: var(--canto-painel);
+    background: var(--cor-painel);
+    color: var(--cor-secundario);
+}
+.erro { color: var(--cor-texto); }
+/* uma bola que atravessa a rede */
+.espera {
+    position: relative;
+    width: 40px;
+    height: 12px;
+    background: linear-gradient(var(--cor-acento), var(--cor-acento)) center / 2px 100% no-repeat;
+}
+.espera::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cor-texto);
+    animation: troca .7s ease-in-out infinite alternate;
+}
+@keyframes troca { to { transform: translateX(32px); } }

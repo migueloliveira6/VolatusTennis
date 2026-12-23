@@ -51,6 +51,8 @@ export const espaco = {
     4: '4px', 8: '8px', 12: '12px', 16: '16px', 24: '24px', 32: '32px', 40: '40px', 56: '56px',
 } as const;
 
+export const altura = { barraInferior: '62px' } as const;
+
 export const canto = { barra: '4px', controlo: '6px', painel: '10px' } as const;
 
 /** Larguras de ecrã, em px. O CSS não aceita variáveis em @media: os testes confirmam que usa estas. */
@@ -59,7 +61,7 @@ export const quebra = { telemovel: 860, pequeno: 380 } as const;
 const hifenes = (nome: string) => nome.replace(/[A-Z]/g, letraMaiuscula => `-${letraMaiuscula.toLowerCase()}`);
 
 export function cssDosTokens(): string {
-    const grupos = { cor, letra, tamanho, espaco, canto, serie: Object.fromEntries(series.map((s, i) => [i + 1, s])) };
+    const grupos = { cor, letra, tamanho, espaco, altura, canto, serie: Object.fromEntries(series.map((s, i) => [i + 1, s])) };
     const linhas = Object.entries(grupos).flatMap(([grupo, valores]) =>
         Object.entries(valores).map(([nome, valor]) => `--${grupo}-${hifenes(nome)}:${valor}`));
     return `:root{${linhas.join(';')}}`;

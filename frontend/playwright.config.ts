@@ -6,6 +6,7 @@ export default defineConfig({
     fullyParallel: true,
     workers: 4,
     timeout: 20_000,
+    expect: { timeout: 4_000 },
     reporter: [['list']],
     use: {
         browserName: 'chromium',
@@ -14,5 +15,7 @@ export default defineConfig({
         viewport: { width: 1440, height: 900 },
         contextOptions: { reducedMotion: 'reduce' },
         serviceWorkers: 'block',
+        actionTimeout: 4_000,
+        navigationTimeout: 8_000,
     },
 });

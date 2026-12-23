@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { cor, cssDosTokens, quebra, series } from './tokens';
 
@@ -51,10 +51,14 @@ test('manifesto e theme-color usam a cor de fundo', () => {
 });
 
 describe('nenhum CSS escreve cores, letra ou espaços à mão', () => {
-    const ficheiros = Object.entries(import.meta.glob('./**/*.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>)
-        .filter(([nome]) => !nome.endsWith('fontes.css'));
-    test.each(ficheiros)('%s', (_nome, css) => {
-        const limpo = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    // lidos do disco: o Vitest não devolve os módulos CSS como texto
+    const pasta = new URL('./', import.meta.url);
+    const ficheiros = readdirSync(pasta, { recursive: true, encoding: 'utf8' })
+        .filter(nome => nome.endsWith('.css') && nome !== 'fontes.css')
+        .map(nome => nome.replaceAll('\\', '/'));
+    test('há ficheiros para verificar', () => expect(ficheiros.length).toBeGreaterThan(5));
+    test.each(ficheiros)('%s', nome => {
+        const limpo = ler(`./${nome}`).replace(/\/\*[\s\S]*?\*\//g, '');
         expect(limpo.match(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/gi) ?? []).toEqual([]);
         const erros = [...limpo.matchAll(/(?:^|[;{\s])(font|font-size|padding[\w-]*|margin[\w-]*|gap|row-gap|column-gap|border-radius)\s*:\s*([^;}]+)/g)]
             .filter(([, propriedade, valor]) => /\d+(\.\d+)?px/.test(valor!.replace(/-?\b[123](\.5)?px/g, '')) || (propriedade!.startsWith('font') && /\d(rem|vw)/.test(valor!)))
