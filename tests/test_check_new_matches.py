@@ -4,6 +4,7 @@ from datetime import date
 import pytest
 
 import check_new_matches as cnm
+from betexplorer import BetExplorerIndisponivel
 from engine import Jogo, NeuroTennis
 
 DIA = date(2026, 11, 23)
@@ -112,3 +113,21 @@ def test_past_date_is_skipped_without_scraping(tmp_path):
 def test_url_uses_explicit_date():
     url = NeuroTennis(timeout=5)._construir_url(data_alvo=date(2026, 11, 23))
     assert url == 'https://www.betexplorer.com/tennis/next/?year=2026&month=11&day=23'
+
+
+def test_refused_list_changes_nothing_and_says_why(tmp_path, sem_telegram):
+    class Recusado:
+        def extrair_jogos_agrupados_por_torneio(self, dias_offset=1, data_alvo=None):
+            raise BetExplorerIndisponivel('429 Too Many Requests')
+
+    site = _site(tmp_path, [_publicado('Taylor Fritz', 'Holger Rune')])
+    resumo = cnm.verificar(str(site), scraper=Recusado(), predictor=FakePredictor(), hoje=DIA)
+    assert resumo['has_new'] is False and '429' in resumo['motivo']
+    assert len(_ler(site, 'predicts/predictions.json')) == 1 and sem_telegram == []
+
+
+def test_unavailable_status_becomes_ready_when_the_retry_finds_matches(tmp_path):
+    site = _site(tmp_path, [], status='unavailable')
+    scraper = FakeScraper({'Stockholm': [Jogo('Jannik Sinner', 'Carlos Alcaraz', 1.6, 2.4)]})
+    assert cnm.verificar(str(site), scraper=scraper, predictor=FakePredictor(), hoje=DIA)['has_new']
+    assert _ler(site, 'predicts/status.json')['status'] == 'ready'

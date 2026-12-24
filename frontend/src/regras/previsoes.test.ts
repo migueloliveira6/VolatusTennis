@@ -86,6 +86,8 @@ describe('título do dia', () => {
         [[{ status: 'no_matches', date: '2026-11-24' }, true, '2026-11-23'], { titulo: 'Não há jogos a 24 de novembro', aviso: null }],
         [[{ status: 'no_matches', date: '2026-11-24' }, true, '2026-12-23'], { titulo: 'Não há jogos a 24 de novembro', aviso: null }],
         [[{ status: 'ready' }, true, '2026-12-23'], { titulo: 'Hoje não há jogos', aviso: null }],
+        [[{ status: 'unavailable', date: '2026-12-24' }, true, '2026-12-23'], { titulo: 'Ainda não temos os jogos de 24 de dezembro', aviso: null }],
+        [[{ status: 'unavailable', date: '2026-12-24' }, true, '2026-12-24'], { titulo: 'Ainda não temos os jogos de hoje', aviso: null }],
     ];
     test.each(casos)('%j', (argumentos, resultado) => expect(cabecalhoDoDia(...argumentos)).toEqual(resultado));
 });
@@ -94,4 +96,10 @@ test('mensagem sem jogos igual à do site antigo', () => {
     const { semJogos } = esperado.previsoes['2026-11-24'] as { semJogos: { texto: string } };
     expect(mensagemSemJogos(statusDe('2026-11-24'))).toBe(semJogos.texto);
     expect(mensagemSemJogos({ status: 'ready' })).toBe('Não há jogos de ténis disponíveis para hoje. As previsões voltam assim que houver jogos.');
+});
+
+test('quando não foi possível ler os jogos, não se diz que não há', () => {
+    const message = 'Não foi possível obter os jogos de 24/12/2026. As previsões ficam disponíveis assim que a informação voltar.';
+    expect(mensagemSemJogos({ status: 'unavailable', message })).toBe(message);
+    expect(mensagemSemJogos({ status: 'unavailable' })).toBe('Não foi possível obter os jogos. As previsões ficam disponíveis assim que a informação voltar.');
 });

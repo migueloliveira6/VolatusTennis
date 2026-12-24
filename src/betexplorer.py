@@ -3,7 +3,8 @@
 Páginas usadas:
 - Jogos de um dia: /tennis/next/?year=&month=&day=  (por começar, com odds)
 - Resultados de um dia: /tennis/results/?year=&month=&day=
-- Página de cada jogo, só para o nome completo dos jogadores (a lista mostra "Sinner J.")
+- Página de um jogo, para o nome completo dos jogadores (a lista mostra "Sinner J."), só quando
+  o endereço do jogo não chega ("sinner-jannik-alcaraz-carlos"): ver nomes_do_endereco
 
 Estrutura da lista (table.table-main):
 - um <tbody> por torneio e dia, com o cabeçalho tr.js-tournament
@@ -17,10 +18,17 @@ Estrutura da lista (table.table-main):
 A página de um dia mostra também jogos dos dias vizinhos, por isso filtra-se pela data de data-dt.
 O resultado ao vivo é preenchido por JavaScript: no HTML do servidor um jogo ao vivo parece por
 começar, por isso "iniciado" também conta jogos cuja hora marcada já passou.
+
+O BetExplorer recusa (429) os pedidos do GitHub ao fim de muito poucos seguidos, às vezes logo ao
+primeiro. Por isso fazem-se o mínimo de pedidos, espaçados (PAUSA), e uma recusa ou falha
+repete-se depois de esperar (ESPERAS). Se mesmo assim não der, o erro é BetExplorerIndisponivel: quem chama tem de o
+distinguir de um dia sem jogos.
 """
 
 import logging
 import re
+import time
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Dict, List, Optional, Tuple
@@ -45,6 +53,15 @@ HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "en;q=0.9,pt-PT;q=0.8",
 }
+
+PAUSA = 1.5                      # segundos entre pedidos seguidos
+ESPERAS = (30, 60, 120, 240)     # segundos antes de cada nova tentativa
+ESPERA_MAXIMA = 300              # se o Retry-After pedir mais do que isto, desiste-se logo
+CODIGOS_A_REPETIR = {429, 500, 502, 503, 504}
+
+
+class BetExplorerIndisponivel(requests.RequestException):
+    """O BetExplorer recusou os pedidos ou não deu para ler a página: não quer dizer que não haja jogos."""
 
 
 @dataclass
@@ -104,7 +121,8 @@ def _parciais(td) -> List[Tuple[str, str]]:
         return []
     for sup in td.find_all("sup"):
         sup.replace_with(f"({sup.get_text(strip=True)})")
-    texto = td.get_text("", strip=True).strip("()")
+    # só os parênteses de fora: o último set pode acabar em tie-break, "7:6(4)"
+    texto = td.get_text("", strip=True).removeprefix("(").removesuffix(")")
     sets = []
     for parte in texto.split(","):
         if ":" in parte:
@@ -170,6 +188,52 @@ def ler_lista(html: str, dia: date, prefixo: str = PREFIXO_ATP_SINGLES) -> List[
     return jogos
 
 
+def _letras(texto: str) -> str:
+    """Só letras, sem acentos nem maiúsculas; "ae"/"oe"/"ue" valem o mesmo que "a"/"o"/"u" (ä, ö, ü)."""
+    sem_acentos = unicodedata.normalize("NFKD", texto.lower())
+    return re.sub(r"([aou])e", r"\1", "".join(c for c in sem_acentos if c.isalnum()))
+
+
+def _nome_nos_tokens(tokens: List[str], abreviado: str) -> set:
+    """Leituras de ["mpetshi", "perricard", "giovanni"] como "Mpetshi Perricard G.".
+
+    O apelido fica como está na lista; o que sobra tem de corresponder às iniciais, uma a uma.
+    """
+    partes = abreviado.split()
+    n = len(partes)
+    while n > 1 and partes[n - 1].endswith("."):
+        n -= 1
+    apelido, abreviaturas = " ".join(partes[:n]), " ".join(partes[n:])
+    iniciais = [_letras(i) for i in re.split(r"[.\s-]+", abreviaturas) if i]
+    if not iniciais:
+        return set()
+    ligacao = "-" if "-" in abreviaturas else " "   # "Struff J-L." -> "Struff Jan-Lennard"
+    leituras = set()
+    for i in range(len(tokens)):
+        for j in range(i + 1, len(tokens) + 1):
+            proprios = tokens[:i] + tokens[j:]
+            if (_letras("".join(tokens[i:j])) == _letras(apelido) and len(proprios) == len(iniciais)
+                    and all(p.startswith(ini) for p, ini in zip(proprios, iniciais))):
+                leituras.add(f"{apelido} {ligacao.join(p.capitalize() for p in proprios)}")
+    return leituras
+
+
+def nomes_do_endereco(href: str, casa: str, fora: str) -> Optional[Tuple[str, str]]:
+    """Nomes completos a partir do endereço do jogo, na forma de ler_nomes_jogo, sem mais pedidos.
+
+    ".../shelton-ben-ruud-casper/<id>/" com "Shelton B." e "Ruud C." -> ("Shelton Ben", "Ruud Casper").
+    None se houver dúvida: nomes a mais, um ano, ou mais do que uma leitura possível.
+    """
+    partes = href.strip("/").split("/")
+    if len(partes) < 2:
+        return None
+    tokens = partes[-2].split("-")
+    leituras = {(a, b) for k in range(1, len(tokens))
+                for a in _nome_nos_tokens(tokens[:k], casa)
+                for b in _nome_nos_tokens(tokens[k:], fora)}
+    return leituras.pop() if len(leituras) == 1 else None
+
+
 def ler_nomes_jogo(html: str) -> Tuple[Optional[str], Optional[str]]:
     """Nomes completos ("Auger-Aliassime Felix") da página de um jogo: casa e fora, por ordem."""
     soup = BeautifulSoup(html, "lxml")
@@ -199,7 +263,7 @@ def converter_nome(nome: str, lookup_path: Optional[str] = None) -> str:
 
 
 class BetExplorerClient:
-    """Pedidos ao BetExplorer com sessão e cache dos nomes por jogo."""
+    """Pedidos ao BetExplorer com sessão, ritmo, novas tentativas e cache dos nomes por jogo."""
 
     def __init__(self, timeout: int = 15, lookup_path: Optional[str] = None):
         self.timeout = timeout
@@ -207,22 +271,72 @@ class BetExplorerClient:
         self.session = requests.Session()
         self.session.headers.update(HEADERS)
         self._nomes: Dict[str, Tuple[str, str]] = {}
+        self._ultimo_pedido: Optional[float] = None
+        self._desistiu: Optional[str] = None  # motivo, depois de esgotar as tentativas
+
+    def _pedir(self, url: str) -> requests.Response:
+        """Um pedido, nunca a menos de PAUSA do anterior."""
+        if self._ultimo_pedido is not None:
+            falta = self._ultimo_pedido + PAUSA - time.monotonic()
+            if falta > 0:
+                time.sleep(falta)
+        try:
+            return self.session.get(url, timeout=self.timeout)
+        finally:
+            self._ultimo_pedido = time.monotonic()
 
     def html(self, url: str) -> str:
-        resposta = self.session.get(url, timeout=self.timeout)
-        resposta.raise_for_status()
-        return resposta.text
+        """HTML da página. Depois de uma recusa definitiva, os pedidos seguintes falham logo."""
+        if self._desistiu:
+            raise BetExplorerIndisponivel(self._desistiu)
+        for espera in (*ESPERAS, None):
+            pedida = 0
+            try:
+                resposta = self._pedir(url)
+                if resposta.status_code not in CODIGOS_A_REPETIR:
+                    resposta.raise_for_status()
+                    return resposta.text
+                motivo = f"HTTP {resposta.status_code} em {url}"
+                retry_after = resposta.headers.get("Retry-After", "")
+                pedida = int(retry_after) if retry_after.isdigit() else 0
+            except (requests.ConnectionError, requests.Timeout) as e:
+                motivo = f"{type(e).__name__} em {url}"
+            if espera is None or pedida > ESPERA_MAXIMA:
+                break
+            espera = max(espera, pedida)
+            logger.warning(f"⏳ BetExplorer: {motivo}. Nova tentativa daqui a {espera}s")
+            time.sleep(espera)
+        self._desistiu = motivo
+        raise BetExplorerIndisponivel(motivo)
 
     def jogos_do_dia(self, dia: date, pagina: str = "next") -> List[JogoLista]:
         url = url_dia(pagina, dia)
         logger.info(f"📅 URL sendo acessada: {url}")
-        return ler_lista(self.html(url), dia)
+        try:
+            html = self.html(url)
+        except requests.HTTPError as e:  # 403, 404...
+            raise BetExplorerIndisponivel(str(e)) from e
+        # a tabela existe mesmo nos dias sem jogos ATP; sem ela, a página não é a lista
+        if "table-main" not in html:
+            raise BetExplorerIndisponivel(f"página sem a tabela de jogos: {url}")
+        try:
+            return ler_lista(html, dia)
+        except Exception as e:  # a página mudou de formato
+            logger.exception("Erro ao ler a lista de jogos")
+            raise BetExplorerIndisponivel(f"lista de jogos ilegível: {e}") from e
 
     def nomes_completos(self, jogo: JogoLista) -> Tuple[str, str]:
-        """Nomes já convertidos e corrigidos pelo name_lookup; 'Unknown' se a página falhar."""
+        """Nomes já convertidos e corrigidos pelo name_lookup; 'Unknown' se a página desse jogo falhar.
+
+        Vêm do endereço do jogo; a página só é pedida quando ele não chega. Se o BetExplorer
+        deixar de responder, sai BetExplorerIndisponivel.
+        """
         if jogo.href not in self._nomes:
             try:
-                casa, fora = ler_nomes_jogo(self.html(BASE_URL + jogo.href))
+                casa, fora = (nomes_do_endereco(jogo.href, jogo.casa, jogo.fora)
+                              or ler_nomes_jogo(self.html(BASE_URL + jogo.href)))
+            except BetExplorerIndisponivel:
+                raise
             except requests.RequestException as e:
                 logger.warning(f"Erro ao ler os nomes de {jogo.href}: {e}")
                 casa = fora = None

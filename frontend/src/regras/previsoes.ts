@@ -120,8 +120,10 @@ export function grupos(jogos: JogoVista[], ordem: Ordem): { torneio: string | nu
 
 export const torneios = (jogos: JogoVista[]) => porTorneio(jogos).map(([nome, lista]) => ({ nome, n: lista.length }));
 
-export function cabecalhoDoDia({ date }: StatusJson, vazio: boolean, hoje: string): { titulo: string; aviso: string | null } {
+export function cabecalhoDoDia({ status, date }: StatusJson, vazio: boolean, hoje: string): { titulo: string; aviso: string | null } {
     const data = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
+    // o engine não conseguiu ler os jogos: não é o mesmo que não haver
+    if (vazio && status === 'unavailable') return { titulo: `Ainda não temos os jogos de ${data && data !== hoje ? dataLonga(data) : 'hoje'}`, aviso: null };
     if (vazio) return { titulo: data && data !== hoje ? `Não há jogos a ${dataLonga(data)}` : 'Hoje não há jogos', aviso: null };
     return {
         titulo: data ? `Previsões de ${dataLonga(data)}` : 'Previsões do dia',
@@ -130,6 +132,7 @@ export function cabecalhoDoDia({ date }: StatusJson, vazio: boolean, hoje: strin
     };
 }
 
-export function mensagemSemJogos({ message }: StatusJson): string {
+export function mensagemSemJogos({ status, message }: StatusJson): string {
+    if (status === 'unavailable') return message || 'Não foi possível obter os jogos. As previsões ficam disponíveis assim que a informação voltar.';
     return `${message || 'Não há jogos de ténis disponíveis para hoje.'} As previsões voltam assim que houver jogos.`;
 }

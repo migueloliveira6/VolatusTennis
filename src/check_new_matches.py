@@ -20,6 +20,7 @@ from datetime import date, datetime, timezone
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from betexplorer import BetExplorerIndisponivel
 from player_names import chave_nome
 from engine import (CHAT_ID, MODEL_PATH, TOKEN_BOT, NeuroTennis, TennisPredicaoAnalyzer,
                     enviar_resultados_telegram, enviar_telegram)
@@ -104,7 +105,10 @@ def verificar(site_dir: str, data_alvo: date | None = None, dry_run: bool = Fals
 
     publicadas = ler_json(predictions_path, [])
     scraper = scraper or NeuroTennis(timeout=15)
-    jogos = scraper.extrair_jogos_agrupados_por_torneio(data_alvo=data_alvo)
+    try:
+        jogos = scraper.extrair_jogos_agrupados_por_torneio(data_alvo=data_alvo)
+    except BetExplorerIndisponivel as e:
+        return {'has_new': False, 'data': str(data_alvo), 'motivo': f'BetExplorer indisponível: {e}'}
     novos, contagens = selecionar_jogos_novos(jogos, publicadas)
     resumo = {'has_new': False, 'data': str(data_alvo), **contagens}
     if not novos:

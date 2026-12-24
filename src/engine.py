@@ -19,7 +19,7 @@ import re
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from name_lookup import apply_name_lookup  # noqa: F401 (usado por outros módulos via engine)
-from betexplorer import BetExplorerClient, converter_nome, url_dia
+from betexplorer import BetExplorerClient, BetExplorerIndisponivel, converter_nome, url_dia
 from player_names import ResolvedorNomes
 
 # Configuração de logging
@@ -142,18 +142,16 @@ class NeuroTennis:
 
     def extrair_jogos_agrupados_por_torneio(self, dias_offset: int = 1,
                                             data_alvo: Optional[date] = None) -> Dict[str, List[Jogo]]:
-        """Jogos ATP de singulares agrupados por torneio (de hoje + dias_offset, ou de data_alvo)"""
+        """Jogos ATP de singulares agrupados por torneio (de hoje + dias_offset, ou de data_alvo).
+
+        Um dicionário vazio quer dizer que a lista foi lida e não há jogos. Se não foi possível
+        lê-la, sai BetExplorerIndisponivel.
+        """
         dia = self._data_alvo(dias_offset, data_alvo)
-        try:
-            lista = self.cliente.jogos_do_dia(dia, "next")
-        except requests.RequestException as e:
-            logger.error(f"❌ Erro na requisição HTTP: {e}")
-            return {}
-        except Exception as e:
-            logger.error(f"❌ Erro inesperado: {e}")
-            return {}
+        lista = self.cliente.jogos_do_dia(dia, "next")
 
         torneios: Dict[str, List[Jogo]] = {}
+        recusa = None
         for item in lista:
             if not self._is_atp_torneio(item.torneio):
                 continue
@@ -161,7 +159,13 @@ class NeuroTennis:
                 continue
             if item.torneio not in torneios:
                 logger.info(f"🏟️ Torneio encontrado: {item.torneio}")
-            jogador1, jogador2 = self.cliente.nomes_completos(item)
+            try:
+                jogador1, jogador2 = self.cliente.nomes_completos(item)
+            except BetExplorerIndisponivel as e:
+                # só faltam os jogos cujo nome obriga a abrir a página; o check_new_matches.py tenta-os depois
+                logger.warning(f"⚠️ Sem os nomes completos de {item.casa} vs {item.fora}: {e}")
+                recusa = e
+                continue
             torneios.setdefault(item.torneio, []).append(Jogo(
                 player1=jogador1,
                 player2=jogador2,
@@ -171,6 +175,8 @@ class NeuroTennis:
                 superficie=item.superficie,
             ))
 
+        if recusa and not torneios:
+            raise recusa
         logger.info(f"✅ Total de torneios encontrados: {len(torneios)}")
         return torneios
 
@@ -584,6 +590,31 @@ def notificar_sem_jogos(data: datetime) -> Tuple[bool, bool]:
     return telegram_enviado, status_salvo
 
 
+def notificar_jogos_indisponiveis(data: datetime) -> Tuple[bool, bool]:
+    """Informa no Telegram e no site que não foi possível ler os jogos (não é o mesmo que não haver)."""
+    mensagem = (f"Não foi possível obter os jogos de {data.strftime('%d/%m/%Y')}. "
+                "As previsões ficam disponíveis assim que a informação voltar.")
+    telegram_enviado = enviar_telegram(mensagem, TOKEN_BOT, CHAT_ID)
+    status_salvo = salvar_status_site("unavailable", mensagem, data)
+    return telegram_enviado, status_salvo
+
+
+def procurar_jogos(scraper, data: datetime) -> Dict[str, List[Jogo]]:
+    """Jogos de amanhã por torneio. Se não houver, ou se não for possível lê-los, avisa e devolve {}."""
+    try:
+        jogos = scraper.extrair_jogos_agrupados_por_torneio(dias_offset=1)
+        if jogos:
+            return jogos
+        logger.warning("⚠️ Nenhum jogo encontrado para amanhã!")
+        telegram_enviado, status_salvo = notificar_sem_jogos(data)
+    except BetExplorerIndisponivel as e:
+        logger.error(f"❌ Não foi possível ler os jogos do BetExplorer: {e}")
+        telegram_enviado, status_salvo = notificar_jogos_indisponiveis(data)
+    logger.info(f"📱 Aviso no Telegram: {'enviado' if telegram_enviado else 'falhou'}")
+    logger.info(f"🌐 Status do site: {'salvo' if status_salvo else 'falhou'}")
+    return {}
+
+
 def enviar_resultados_telegram(df: pd.DataFrame, token: str, chat_id: str) -> bool:
     """Envia resultados formatados via Telegram"""
     try:
@@ -828,14 +859,9 @@ def main():
         # 2. Scraping dos jogos
         logger.info("\n🕷️ Iniciando scraping de jogos...")
         scraper = NeuroTennis(timeout=15)
-        jogos_hoje = scraper.extrair_jogos_agrupados_por_torneio(dias_offset=1)
-        
+        jogos_hoje = procurar_jogos(scraper, datetime.today() + timedelta(days=1))
+
         if not jogos_hoje:
-            logger.warning("⚠️ Nenhum jogo encontrado para hoje!")
-            data_jogos = datetime.today() + timedelta(days=1)
-            telegram_enviado, status_salvo = notificar_sem_jogos(data_jogos)
-            logger.info(f"📱 Telegram sem jogos: {'enviado' if telegram_enviado else 'falhou'}")
-            logger.info(f"🌐 Status do site sem jogos: {'salvo' if status_salvo else 'falhou'}")
             return
         
         logger.info(f"✅ {len(jogos_hoje)} torneios encontrados")

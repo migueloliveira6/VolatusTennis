@@ -173,6 +173,19 @@ test('dia sem jogos', async ({ page, servidor }) => {
     await verificarAspeto(page, 'previsoes-sem-jogos-390');
 });
 
+test('jogos que não foi possível ler não são apresentados como "sem jogos"', async ({ page, servidor }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 23, 23, 45));
+    servidor.usar({ dia: '2026-11-24' }); // lista vazia
+    const message = 'Não foi possível obter os jogos de 24/12/2026. As previsões ficam disponíveis assim que a informação voltar.';
+    await page.route('**/status.json', rota => rota.fulfill({ json: { status: 'unavailable', message, date: '2026-12-24' } }));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(servidor.url);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ainda não temos os jogos de 24 de dezembro');
+    await expect(page.getByText(message)).toBeVisible();
+    await expect(page.getByText(/Não há jogos/)).toHaveCount(0);
+    await verificarAspeto(page, 'previsoes-indisponiveis-390');
+});
+
 test('nomes compridos aparecem completos a 360 px', async ({ page, servidor }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.route('**/predictions.json', rota => rota.fulfill({
