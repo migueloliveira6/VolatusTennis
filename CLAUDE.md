@@ -128,6 +128,6 @@ Env vars/secrets used: `TOKEN_BOT`, `CHAT_ID`, `MODEL_PATH`, `PREVISOES_PATH`, `
 
 ## Gotchas
 
-- `.gitignore` ignores `notebooks/*`, `/data/`, `/datasets/`, `*.db`, `models/tml/` and all `models/*.pkl` except the two canonical ones, yet some notebooks are already tracked. DBs stay out of git (the TML DB lives in the `dados-tml` release).
+- `.gitignore` ignores `notebooks/*`, `/data/`, `/datasets/`, `*.db`, `models/tml/` and all `models/*.pkl` except the two canonical ones, but `notebooks/name_lookup.csv` is tracked and used in production (the notebooks themselves were removed from git; any `.ipynb` there is local only). DBs stay out of git (the TML DB lives in the `dados-tml` release).
 - Imports are inconsistent: some modules use `from db import ...` (needs `src/` on the path), and others fall back to `from src.db import ...`. Running `python src/<script>.py` from the root works; importing across modules from elsewhere may need `PYTHONPATH=src`.
 - Several scripts (`generate_predictions.py`, `generate_analytics.py`) run their logic at module top level instead of inside `main()`, so importing them has side effects.

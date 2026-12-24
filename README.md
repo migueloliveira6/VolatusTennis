@@ -401,7 +401,7 @@ VolatusTennis/
 │   ├── generate_analytics.py
 │   └── track_record.py         # histórico jogo a jogo
 ├── clustering/style_clustering/ # clustering de estilos de jogo
-├── notebooks/                  # exploração e limpeza de nomes
+├── notebooks/                  # só o name_lookup.csv (correções de nomes)
 ├── tests/                      # pytest
 ├── main.py                     # CLI do clustering
 ├── streamlit_app.py            # explorador do clustering
