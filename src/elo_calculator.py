@@ -1,6 +1,7 @@
 """
 Módulo de Cálculo ELO para Ténis
 Réplica EXATA da lógica do notebook atp_chall_matches_2025_elo_kfactor.ipynb
+(já removido do repositório; continua no histórico do git)
 """
 
 import numpy as np

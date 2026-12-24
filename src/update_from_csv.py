@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Atualiza a BD (matches + players) a partir de um CSV de jogos novos (scraping TennisAbstract →
-notebook clean_player_name).
+notebook clean_player_name, já removido do repositório; continua no histórico do git).
 
 CSV esperado (ex.: dataset_2026_normalizado_v4.csv), colunas Sackmann:
     tourney_id,tourney_name,surface,draw_size,tourney_level,tourney_date,match_num,
