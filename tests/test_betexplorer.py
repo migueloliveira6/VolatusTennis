@@ -168,6 +168,48 @@ def test_tiebreak_in_the_last_set_keeps_its_closing_bracket():
     assert bx._parciais(celula) == [('6', '3'), ('7', '6(4)')]
 
 
+@pytest.mark.parametrize('endereco, casa, fora, esperado', [
+    # endereços e nomes reais, confirmados nas páginas dos jogos
+    ('shelton-ben-rinderknech-arthur', 'Shelton B.', 'Rinderknech A.', ('Shelton Ben', 'Rinderknech Arthur')),
+    ('svrcina-dalibor-mpetshi-perricard-giovanni', 'Svrcina D.', 'Mpetshi Perricard G.',
+     ('Svrcina Dalibor', 'Mpetshi Perricard Giovanni')),
+    ('hijikata-rinky-etcheverry-tomas-martin', 'Hijikata R.', 'Etcheverry T. M.',
+     ('Hijikata Rinky', 'Etcheverry Tomas Martin')),
+    ('struff-jan-lennard-ruud-casper', 'Struff J-L.', 'Ruud C.', ('Struff Jan-Lennard', 'Ruud Casper')),
+    ('landaluce-martin-blanch-darwin', 'Landaluce M.', 'Blanch Dar.', ('Landaluce Martin', 'Blanch Darwin')),
+    ('arthur-fils-fritz-taylor', 'Fils A.', 'Fritz T.', ('Fils Arthur', 'Fritz Taylor')),              # ordem trocada
+    ('cina-federico-schwarzler-joel-josef', 'Cina F.', 'Schwaerzler J. J.',
+     ('Cina Federico', 'Schwaerzler Joel Josef')),                                                       # ä de duas formas
+    ('moeller-elmer-pieczonka-filip', 'Moller E.', 'Pieczonka F.', ('Moller Elmer', 'Pieczonka Filip')),
+    # o endereço não chega: tem nomes a mais, um ano, ou não bate certo com a lista
+    ('berrettini-matteo-alcaraz-garfia-carlos', 'Berrettini M.', 'Alcaraz C.', None),
+    ('watanuki-yosuke-1998-imamura-masamichi', 'Watanuki Y.', 'Imamura M.', None),
+    ('hernandez-juan-alejandro-gengel-marek', 'Hernandez A.', 'Gengel M.', None),
+    ('sun-fajing-wu-tung-lin', 'Sun F.', 'Wu Tung-Lin', None),
+    ('outro-jogo-qualquer', 'Sinner J.', 'Alcaraz C.', None),
+])
+def test_full_names_from_the_match_address(endereco, casa, fora, esperado):
+    assert bx.nomes_do_endereco(f'/tennis/atp-singles/rome/{endereco}/AbC123/', casa, fora) == esperado
+
+
+def test_malformed_address_gives_no_names():
+    for href in ('', '/', '/x/', 'https://exemplo.pt'):
+        assert bx.nomes_do_endereco(href, 'Sinner J.', 'Alcaraz C.') is None
+
+
+def _jogo(endereco, casa, fora):
+    return bx.JogoLista('Rome', 'Clay', f'/tennis/atp-singles/rome/{endereco}/x/', casa, fora, datetime(2026, 11, 25))
+
+
+def test_match_page_is_only_requested_when_the_address_is_not_enough(relogio):
+    cliente = _cliente(_pagina_jogo('Berrettini Matteo', 'Alcaraz Carlos'))
+    assert cliente.nomes_completos(_jogo('shelton-ben-ruud-casper', 'Shelton B.', 'Ruud C.')) == ('Ben Shelton', 'Casper Ruud')
+    assert cliente.session.pedidos == []
+    alcaraz = _jogo('berrettini-matteo-alcaraz-garfia-carlos', 'Berrettini M.', 'Alcaraz C.')
+    assert cliente.nomes_completos(alcaraz) == ('Matteo Berrettini', 'Carlos Alcaraz')
+    assert len(cliente.session.pedidos) == 1
+
+
 # --- Ritmo dos pedidos e recusas -------------------------------------------------------------
 
 class Relogio:
@@ -292,6 +334,16 @@ def test_matches_read_before_a_refusal_are_kept(relogio):
     cliente = _cliente(PAGINA_DIA, _pagina_jogo('Sinner Jannik', 'Alcaraz Carlos'), *recusa)
     jogos = NeuroTennis(cliente=cliente).extrair_jogos_agrupados_por_torneio(data_alvo=date(2026, 11, 25))
     assert [(j.player1, j.player2) for js in jogos.values() for j in js] == [('Jannik Sinner', 'Carlos Alcaraz')]
+
+
+def test_refused_match_page_only_loses_the_matches_that_need_one(relogio):
+    pagina = _pagina(_cabecalho('ATP - Singles: Rome, clay') + ''.join(
+        _por_comecar('25,11,2026,14,00', casa, fora, f'/tennis/atp-singles/rome/{endereco}/{endereco}/')
+        for casa, fora, endereco in (('Berrettini M.', 'Alcaraz C.', 'berrettini-matteo-alcaraz-garfia-carlos'),
+                                     ('Shelton B.', 'Ruud C.', 'shelton-ben-ruud-casper'))))
+    cliente = _cliente(pagina, *[429] * (len(bx.ESPERAS) + 1))
+    jogos = NeuroTennis(cliente=cliente).extrair_jogos_agrupados_por_torneio(data_alvo=date(2026, 11, 25))
+    assert [(j.player1, j.player2) for j in jogos['Rome']] == [('Ben Shelton', 'Casper Ruud')]
 
 
 def test_refusal_before_any_name_is_read_is_unavailable(relogio):

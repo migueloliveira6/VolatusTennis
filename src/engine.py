@@ -151,6 +151,7 @@ class NeuroTennis:
         lista = self.cliente.jogos_do_dia(dia, "next")
 
         torneios: Dict[str, List[Jogo]] = {}
+        recusa = None
         for item in lista:
             if not self._is_atp_torneio(item.torneio):
                 continue
@@ -161,11 +162,10 @@ class NeuroTennis:
             try:
                 jogador1, jogador2 = self.cliente.nomes_completos(item)
             except BetExplorerIndisponivel as e:
-                if not torneios:
-                    raise
-                # ficam os jogos já lidos; os que faltam entram com o check_new_matches.py
-                logger.warning(f"⚠️ O BetExplorer deixou de responder a meio da lista: {e}")
-                break
+                # só faltam os jogos cujo nome obriga a abrir a página; o check_new_matches.py tenta-os depois
+                logger.warning(f"⚠️ Sem os nomes completos de {item.casa} vs {item.fora}: {e}")
+                recusa = e
+                continue
             torneios.setdefault(item.torneio, []).append(Jogo(
                 player1=jogador1,
                 player2=jogador2,
@@ -175,6 +175,8 @@ class NeuroTennis:
                 superficie=item.superficie,
             ))
 
+        if recusa and not torneios:
+            raise recusa
         logger.info(f"✅ Total de torneios encontrados: {len(torneios)}")
         return torneios
 
