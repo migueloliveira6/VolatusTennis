@@ -281,7 +281,7 @@ Todas as features usam apenas jogos anteriores ao jogo a prever:
 | Serviço/resposta | médias móveis exponenciais de pontos ganhos no serviço e na resposta (ajustadas à qualidade do adversário), aces e duplas faltas |
 | Contexto | superfície, nível do torneio, melhor de 3/5 sets, qualifying |
 
-Existem também features de **momentum** (variação do ELO em 30/90 dias) e **fadiga** (dias de descanso, jogos e minutos recentes). Estão desligadas por defeito porque, em produção, o estado dos jogadores fica congelado na data do último treino. Ativam-se com `--exclude-groups` sem valores.
+Existem também features de **momentum** (variação do ELO em 30/90 dias) e **fadiga** (dias de descanso, jogos e minutos recentes). Estão ligadas por defeito, porque a BD passou a ser atualizada todos os dias. Nos jogos de 2026 a fadiga melhora um pouco as previsões, mesmo com o estado dos jogadores atrasado alguns dias; o momentum quase não faz diferença. Desligam-se com `--exclude-groups fatigue momentum`.
 
 ### Treino, avaliação e calibração
 
@@ -290,16 +290,16 @@ Existem também features de **momentum** (variação do ELO em 30/90 dias) e **f
 - **Previsão simétrica:** média de P(A vence B) e 1 − P(B vence A).
 - **Calibração** das probabilidades (Platt ou isotónica), escolhida num bloco temporal próprio.
 
-Resultados no holdout (cerca de 39 mil jogos completos, ago/2023 – out/2026):
+Resultados no holdout (cerca de 18 mil jogos completos, mai/2025 – dez/2026, dados do TennisMyLife):
 
 | | Log loss | Brier | Accuracy | AUC |
 |---|---|---|---|---|
-| **VolatusTennis** | **0.604** | **0.209** | **66.8%** | **0.733** |
-| Só ELO | 0.625 | 0.218 | 65.0% | 0.707 |
-| Pontos de ranking | 0.658 | 0.229 | 62.7% | 0.681 |
-| Mais bem classificado ganha | — | — | 63.5% | — |
+| **VolatusTennis** | **0.613** | **0.213** | **66.2%** | **0.722** |
+| Só ELO | 0.635 | 0.222 | 64.0% | 0.694 |
+| Pontos de ranking | 0.660 | 0.230 | 62.6% | 0.675 |
+| Mais bem classificado ganha | — | — | 62.7% | — |
 
-Só jogos ATP: log loss 0.600, accuracy 66.7%.
+Só jogos ATP: log loss 0.596, accuracy 67.5%.
 
 ### Valor das apostas
 

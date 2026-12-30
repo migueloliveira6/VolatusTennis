@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from elo_calculator import dynamic_k
-from train_model import DEFAULT_EXCLUDED_GROUPS, build_parser
+from train_model import build_parser
 from update_from_csv import update_db
 
 
@@ -93,6 +93,6 @@ def test_scraped_csv_with_repeated_match_num_inserts_every_match(tmp_path):
     assert update_db(str(db), str(csv))['new'] == 0
 
 
-def test_train_model_excludes_fatigue_and_momentum_by_default():
-    assert build_parser().parse_args([]).exclude_groups == list(DEFAULT_EXCLUDED_GROUPS)
-    assert build_parser().parse_args(['--exclude-groups']).exclude_groups == []
+def test_train_model_uses_all_feature_groups_by_default():
+    assert build_parser().parse_args([]).exclude_groups == []
+    assert build_parser().parse_args(['--exclude-groups', 'fatigue', 'momentum']).exclude_groups == ['fatigue', 'momentum']

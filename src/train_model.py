@@ -24,10 +24,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from features import FEATURE_GROUPS
 from model_elo_xgboost import TennisPredictor, MODEL_PATH, MODEL_FILENAME, DATA_FILENAME, features_for_groups
 
-# Fadiga e momentum dependem de o estado dos jogadores estar fresco (dias desde o último jogo).
-# Em produção o estado fica congelado no último jogo da BD, por isso ficam fora até a BD
-# ser atualizada diariamente.
-DEFAULT_EXCLUDED_GROUPS = ('fatigue', 'momentum')
+# Por defeito entram todos os grupos. A fadiga e o momentum dependem de o estado dos jogadores estar
+# fresco; medido em 2026 com o estado atrasado 2, 5 e 15 dias, continuam a não piorar o modelo.
+DEFAULT_EXCLUDED_GROUPS = ()
 # BD do TennisMyLife começa em 2012: 2012-2013 só aquecem o estado (ELO, forma, H2H), o treino começa em 2014
 DEFAULT_HISTORY_START_YEAR = 2012
 DEFAULT_START_YEAR = 2014
@@ -71,8 +70,7 @@ def build_parser():
     parser.add_argument('--no-refit', action='store_true', help='Não refazer o fit final com 100%% dos dados')
     parser.add_argument('--exclude-groups', nargs='*', default=list(DEFAULT_EXCLUDED_GROUPS),
                         help=f"Grupos de features a retirar ({', '.join(FEATURE_GROUPS)}). "
-                             f"Por defeito: {' '.join(DEFAULT_EXCLUDED_GROUPS)}. "
-                             "Use '--exclude-groups' sem valores para treinar com todas.")
+                             "Por defeito treina com todos.")
     return parser
 
 

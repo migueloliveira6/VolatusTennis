@@ -11,8 +11,8 @@ Licença: uso pessoal, educativo e não comercial (ver README). Os IDs de jogado
 
 Diferenças em relação ao Sackmann, tratadas aqui:
 - tourney_level '250'/'500' -> 'A' (os outros códigos G, M, F, D, O, C já são os do Sackmann);
-- tourney_date é o início do torneio até 2025 e o dia do jogo a partir de 2026 (a ordenação
-  de match_policy.sort_matches serve para as duas);
+- tourney_date é o dia do jogo (o TML corrigiu os anos antigos no fim de 2026); nos torneios em curso
+  e em alguns antigos ainda é o início do torneio (match_policy.sort_matches serve para os dois casos);
 - o ID do jogador é texto: vai para winner_tml_id / loser_tml_id.
 """
 
