@@ -1,5 +1,5 @@
 {
-  "status": "unavailable",
-  "message": "Não foi possível obter os jogos de 01/01/2027. As previsões ficam disponíveis assim que a informação voltar.",
-  "date": "2027-01-01"
+    "status": "ready",
+    "message": "Previsões disponíveis.",
+    "date": "2027-01-01"
 }

@@ -1,1 +1,30 @@
-[]
+[
+    {
+        "Torneio": "United Cup",
+        "Jogador 1": "Hubert Hurkacz",
+        "Jogador 2": "Jerome Kym",
+        "Vencedor Previsto": "Hubert Hurkacz",
+        "Confiança (%)": 67.0,
+        "ELO Diff": 198.2,
+        "H2H": "Igual (sem confrontos anteriores)",
+        "Odd 1": 1.38,
+        "Odd 2": 3.0,
+        "Superfície": "Hard",
+        "Valor Aposta": 0,
+        "ROI Esperado (%)": 0
+    },
+    {
+        "Torneio": "United Cup",
+        "Jogador 1": "Dino Prizmic",
+        "Jogador 2": "Alexander Shevchenko",
+        "Vencedor Previsto": "Dino Prizmic",
+        "Confiança (%)": 63.6,
+        "ELO Diff": 99.0,
+        "H2H": "1-0 (100% para Dino Prizmic)",
+        "Odd 1": 1.56,
+        "Odd 2": 2.39,
+        "Superfície": "Hard",
+        "Valor Aposta": 0,
+        "ROI Esperado (%)": 0
+    }
+]
