@@ -1,5 +1,5 @@
 {
-  "status": "no_matches",
-  "message": "Não há jogos de ténis disponíveis para 24/12/2026.",
-  "date": "2026-12-24"
+  "status": "unavailable",
+  "message": "Não foi possível obter os jogos de 01/01/2027. As previsões ficam disponíveis assim que a informação voltar.",
+  "date": "2027-01-01"
 }

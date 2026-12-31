@@ -2,157 +2,157 @@
   "hard": [
     {
       "name": "Jannik Sinner",
-      "elo": 2478.24,
-      "player_id": 3070
+      "elo": 2482.15,
+      "player_id": 3132
     },
     {
       "name": "Carlos Alcaraz",
-      "elo": 2387.82,
-      "player_id": 31
+      "elo": 2393.74,
+      "player_id": 30
     },
     {
       "name": "Novak Djokovic",
-      "elo": 2236.16,
-      "player_id": 888
+      "elo": 2241.93,
+      "player_id": 905
     },
     {
       "name": "Alexander Zverev",
-      "elo": 2210.96,
-      "player_id": 3934
+      "elo": 2217.03,
+      "player_id": 4017
     },
     {
       "name": "Daniil Medvedev",
-      "elo": 2133.15,
-      "player_id": 2388
+      "elo": 2139.48,
+      "player_id": 2437
     },
     {
       "name": "Ben Shelton",
-      "elo": 2124.95,
-      "player_id": 3150
+      "elo": 2130.61,
+      "player_id": 3214
     },
     {
       "name": "Alex de Minaur",
-      "elo": 2105.92,
-      "player_id": 997
-    },
-    {
-      "name": "Taylor Fritz",
-      "elo": 2090.9,
-      "player_id": 1193
+      "elo": 2112.05,
+      "player_id": 1017
     },
     {
       "name": "Joao Fonseca",
-      "elo": 2089.65,
-      "player_id": 1108
+      "elo": 2097.03,
+      "player_id": 1130
+    },
+    {
+      "name": "Taylor Fritz",
+      "elo": 2096.64,
+      "player_id": 1217
     },
     {
       "name": "Jack Draper",
-      "elo": 2089.5,
-      "player_id": 815
+      "elo": 2095.84,
+      "player_id": 830
     }
   ],
   "clay": [
     {
       "name": "Carlos Alcaraz",
-      "elo": 2340.55,
-      "player_id": 31
+      "elo": 2343.86,
+      "player_id": 30
     },
     {
       "name": "Jannik Sinner",
-      "elo": 2304.07,
-      "player_id": 3070
+      "elo": 2309.57,
+      "player_id": 3132
     },
     {
       "name": "Novak Djokovic",
-      "elo": 2199.03,
-      "player_id": 888
+      "elo": 2203.96,
+      "player_id": 905
     },
     {
       "name": "Alexander Zverev",
-      "elo": 2184.31,
-      "player_id": 3934
+      "elo": 2190.27,
+      "player_id": 4017
     },
     {
       "name": "Lorenzo Musetti",
-      "elo": 2126.19,
-      "player_id": 2135
+      "elo": 2129.48,
+      "player_id": 2184
     },
     {
       "name": "Arthur Fils",
-      "elo": 2123.63,
-      "player_id": 1103
+      "elo": 2128.72,
+      "player_id": 1125
     },
     {
       "name": "Casper Ruud",
-      "elo": 2122.36,
-      "player_id": 3051
+      "elo": 2127.91,
+      "player_id": 3112
     },
     {
       "name": "Rafael Jodar",
-      "elo": 2087.82,
-      "player_id": 1633
+      "elo": 2093.83,
+      "player_id": 1672
     },
     {
       "name": "Stefanos Tsitsipas",
-      "elo": 2060.86,
-      "player_id": 3584
+      "elo": 2066.28,
+      "player_id": 3660
     },
     {
       "name": "Tommy Paul",
-      "elo": 2045.79,
-      "player_id": 2849
+      "elo": 2051.74,
+      "player_id": 2906
     }
   ],
   "grass": [
     {
       "name": "Novak Djokovic",
-      "elo": 2187.91,
-      "player_id": 888
+      "elo": 2188.52,
+      "player_id": 905
     },
     {
       "name": "Carlos Alcaraz",
-      "elo": 2175.67,
-      "player_id": 31
+      "elo": 2175.61,
+      "player_id": 30
     },
     {
       "name": "Jannik Sinner",
-      "elo": 2153.86,
-      "player_id": 3070
+      "elo": 2154.32,
+      "player_id": 3132
     },
     {
       "name": "Taylor Fritz",
-      "elo": 1971.72,
-      "player_id": 1193
+      "elo": 1972.19,
+      "player_id": 1217
     },
     {
       "name": "Alexander Zverev",
-      "elo": 1937.0,
-      "player_id": 3934
+      "elo": 1938.02,
+      "player_id": 4017
     },
     {
       "name": "Matteo Berrettini",
-      "elo": 1911.69,
-      "player_id": 492
+      "elo": 1912.77,
+      "player_id": 497
     },
     {
       "name": "Alex de Minaur",
-      "elo": 1873.32,
-      "player_id": 997
+      "elo": 1873.93,
+      "player_id": 1017
     },
     {
       "name": "Hubert Hurkacz",
-      "elo": 1870.38,
-      "player_id": 1534
+      "elo": 1870.96,
+      "player_id": 1567
     },
     {
       "name": "Alexander Bublik",
-      "elo": 1862.32,
-      "player_id": 499
+      "elo": 1862.97,
+      "player_id": 504
     },
     {
       "name": "Ben Shelton",
-      "elo": 1854.93,
-      "player_id": 3150
+      "elo": 1855.92,
+      "player_id": 3214
     }
   ]
 }

@@ -7,25 +7,25 @@
  *
  * A versão e a lista da casca são preenchidas ao compilar (vite/sw.ts): não há nada para subir à mão.
  */
-const VERSAO = '43d75ced5b';
+const VERSAO = '3c4ebb4d05';
 const CASCA = [
     "./",
     "assets/Estatisticas-BzQ8yT76.css",
-    "assets/Estatisticas-DJght6pm.js",
-    "assets/Estilos-Bp74Jj34.js",
+    "assets/Estatisticas-Cc8wKElC.js",
+    "assets/Estilos-DbYpDFKX.js",
     "assets/Estilos-ZZZK46oN.css",
-    "assets/GraficoLinha-BEuXFSiH.js",
     "assets/GraficoLinha-CI_3yS3z.css",
+    "assets/GraficoLinha-CwrdvxAv.js",
     "assets/Historico-D8Xkd4Be.css",
-    "assets/Historico-pOtwmk31.js",
+    "assets/Historico-N5bcQb1b.js",
     "assets/index-Bl_AnuSC.css",
-    "assets/index-CLmaEpdC.js",
+    "assets/index-qRm6jXpX.js",
     "assets/sofia-sans-extra-condensed-latin-ext-wght-normal-Cy_Zibko.woff2",
     "assets/sofia-sans-extra-condensed-latin-wght-normal-CF4o1LBE.woff2",
     "assets/sofia-sans-latin-ext-wght-normal-WAXdtJoO.woff2",
     "assets/sofia-sans-latin-wght-normal-B9fg0t1U.woff2",
+    "assets/tema-BX-oQ_0w.js",
     "assets/tema-DnYD-Krf.css",
-    "assets/tema-Dvfumbi2.js",
     "favicon.ico",
     "fonts/marca.woff",
     "img/apple-touch-icon.png",
